@@ -1,0 +1,470 @@
+<section class="dashboard-container">
+    <div class="page-header">
+        <h1 class="page-title">Olá, {{ getFirstName() }}!</h1>
+        <p class="page-subtitle">Confira o resumo da plataforma.</p>
+    </div>
+
+    @if (role === 'ADMIN' && adminData(); as d) {
+        <div class="stat-cards-row">
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-blue"><mat-icon>business</mat-icon></div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.totalCarriers }}</span
+                            ><span class="stat-label">Transportadoras</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-orange"><mat-icon>badge</mat-icon></div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.totalDrivers }}</span
+                            ><span class="stat-label">Motoristas</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-cyan"><mat-icon>inventory_2</mat-icon></div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.totalFreights }}</span
+                            ><span class="stat-label">Fretes Cadastrados</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-green">
+                            <mat-icon>local_shipping</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.activeFreights }}</span
+                            ><span class="stat-label">Fretes Ativos</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-purple">
+                            <mat-icon>check_circle</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.completedFreights }}</span
+                            ><span class="stat-label">Fretes Concluídos</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-6">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header
+                        ><mat-card-title>Últimas Transportadoras</mat-card-title></mat-card-header
+                    >
+                    <mat-card-content>
+                        @if (!d.recentCarriers.length) {
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">business</mat-icon>
+                                <p>Nenhuma transportadora ainda.</p>
+                            </div>
+                        } @else {
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Empresa</th>
+                                        <th>CNPJ</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (c of d.recentCarriers; track c.id) {
+                                        <tr>
+                                            <td>{{ c.tradeName || c.legalName }}</td>
+                                            <td>{{ c.cnpj }}</td>
+                                            <td>
+                                                <span class="badge badge-status">{{
+                                                    c.status
+                                                }}</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            <div class="col-12 col-lg-6">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header
+                        ><mat-card-title>Últimos Motoristas</mat-card-title></mat-card-header
+                    >
+                    <mat-card-content>
+                        @if (!d.recentDrivers.length) {
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">badge</mat-icon>
+                                <p>Nenhum motorista ainda.</p>
+                            </div>
+                        } @else {
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>CPF</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (dr of d.recentDrivers; track dr.id) {
+                                        <tr>
+                                            <td>{{ dr.fullName }}</td>
+                                            <td>{{ dr.cpf }}</td>
+                                            <td>
+                                                <span class="badge badge-status">{{
+                                                    dr.status
+                                                }}</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            <div class="col-12">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header
+                        ><mat-card-title>Últimos Fretes</mat-card-title></mat-card-header
+                    >
+                    <mat-card-content>
+                        @if (!d.recentFreights.length) {
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">local_shipping</mat-icon>
+                                <p>Nenhum frete recente.</p>
+                            </div>
+                        } @else {
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Origem → Destino</th>
+                                        <th>Coleta</th>
+                                        <th>Finalização</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (f of d.recentFreights; track f.id) {
+                                        <tr>
+                                            <td>
+                                                <a
+                                                    [routerLink]="['/fretes', f.id]"
+                                                    class="freight-code"
+                                                    >{{ f.code }}</a
+                                                >
+                                            </td>
+                                            <td>
+                                                {{ f.originLocation }} →
+                                                {{ f.destinationLocation }}
+                                            </td>
+                                            <td>{{ f.pickupDate | date: 'dd/MM/yy' }}</td>
+                                            <td>
+                                                @if (f.completedAt) {
+                                                    {{ f.completedAt | date: 'dd/MM/yy' }}
+                                                } @else {
+                                                    -
+                                                }
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="badge"
+                                                    [class]="statusClass(f.status)"
+                                                    >{{ statusLabel(f.status) }}</span
+                                                >
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    }
+
+    @if (role === 'CARRIER' && carrierData(); as d) {
+        <div class="stat-cards-row">
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-blue">
+                            <mat-icon>local_shipping</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.myFreights }}</span
+                            ><span class="stat-label">Meus Fretes</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-green">
+                            <mat-icon>pending_actions</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.myActiveFreights }}</span
+                            ><span class="stat-label">Fretes Ativos</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-purple">
+                            <mat-icon>check_circle</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.myCompletedFreights }}</span
+                            ><span class="stat-label">Fretes Concluídos</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-yellow"><mat-icon>public</mat-icon></div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.totalPlatformFreights }}</span
+                            ><span class="stat-label">Total na Plataforma</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-8">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header>
+                        <mat-card-title>Meus Fretes Recentes</mat-card-title>
+                        <div class="card-actions">
+                            <a mat-button routerLink="/fretes" [queryParams]="{ scope: 'mine' }"
+                                >Ver todos</a
+                            >
+                        </div>
+                    </mat-card-header>
+                    <mat-card-content>
+                        @if (!d.recentFreights.length) {
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">local_shipping</mat-icon>
+                                <p>Nenhum frete cadastrado ainda.</p>
+                            </div>
+                        } @else {
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Origem → Destino</th>
+                                        <th>Coleta</th>
+                                        <th>Finalização</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (f of d.recentFreights; track f.id) {
+                                        <tr>
+                                            <td>
+                                                <a
+                                                    [routerLink]="['/fretes', f.id]"
+                                                    class="freight-code"
+                                                    >{{ f.code }}</a
+                                                >
+                                            </td>
+                                            <td>
+                                                {{ f.originLocation }} →
+                                                {{ f.destinationLocation }}
+                                            </td>
+                                            <td>{{ f.pickupDate | date: 'dd/MM/yy' }}</td>
+                                            <td>
+                                                @if (f.completedAt) {
+                                                    {{ f.completedAt | date: 'dd/MM/yy' }}
+                                                } @else {
+                                                    -
+                                                }
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="badge"
+                                                    [class]="statusClass(f.status)"
+                                                    >{{ statusLabel(f.status) }}</span
+                                                >
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            <div class="col-12 col-lg-4">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header
+                        ><mat-card-title>Ações Rápidas</mat-card-title></mat-card-header
+                    >
+                    <mat-card-content>
+                        <div class="quick-actions">
+                            <a mat-flat-button routerLink="/fretes/novo"
+                                ><mat-icon>add</mat-icon> Novo Frete</a
+                            >
+                            <a mat-stroked-button routerLink="/contatos"
+                                ><mat-icon>contacts</mat-icon> Contatos</a
+                            >
+                            <a mat-stroked-button routerLink="/perfil"
+                                ><mat-icon>person</mat-icon> Meu Perfil</a
+                            >
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    }
+
+    @if (role === 'DRIVER' && driverData(); as d) {
+        <div class="stat-cards-row">
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-blue"><mat-icon>search</mat-icon></div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.availableFreights }}</span
+                            ><span class="stat-label">Fretes Disponíveis</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+            <mat-card class="stat-card mat-elevation-z1">
+                <mat-card-content>
+                    <div class="stat-inner">
+                        <div class="stat-icon stat-icon-green">
+                            <mat-icon>local_shipping</mat-icon>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value">{{ d.myAssignedFreights }}</span
+                            ><span class="stat-label">Minhas Cargas</span>
+                        </div>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-8">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header>
+                        <mat-card-title>Fretes Recentes</mat-card-title>
+                        <div class="card-actions">
+                            <a mat-button routerLink="/fretes" [queryParams]="{ scope: 'assigned' }"
+                                >Ver todos</a
+                            >
+                        </div>
+                    </mat-card-header>
+                    <mat-card-content>
+                        @if (!d.recentFreights.length) {
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">local_shipping</mat-icon>
+                                <p>Nenhum frete recente.</p>
+                            </div>
+                        } @else {
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Origem → Destino</th>
+                                        <th>Coleta</th>
+                                        <th>Finalização</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (f of d.recentFreights; track f.id) {
+                                        <tr>
+                                            <td>
+                                                <a
+                                                    [routerLink]="['/fretes', f.id]"
+                                                    class="freight-code"
+                                                    >{{ f.code }}</a
+                                                >
+                                            </td>
+                                            <td>
+                                                {{ f.originLocation }} →
+                                                {{ f.destinationLocation }}
+                                            </td>
+                                            <td>{{ f.pickupDate | date: 'dd/MM/yy' }}</td>
+                                            <td>
+                                                @if (f.completedAt) {
+                                                    {{ f.completedAt | date: 'dd/MM/yy' }}
+                                                } @else {
+                                                    -
+                                                }
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="badge"
+                                                    [class]="statusClass(f.status)"
+                                                    >{{ statusLabel(f.status) }}</span
+                                                >
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            <div class="col-12 col-lg-4">
+                <mat-card class="mat-elevation-z1">
+                    <mat-card-header
+                        ><mat-card-title>Ações Rápidas</mat-card-title></mat-card-header
+                    >
+                    <mat-card-content>
+                        <div class="quick-actions">
+                            <a mat-flat-button routerLink="/fretes"
+                                ><mat-icon>search</mat-icon> Buscar Fretes</a
+                            >
+                            <a mat-stroked-button routerLink="/perfil"
+                                ><mat-icon>person</mat-icon> Meu Perfil</a
+                            >
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    }
+
+    @if (loading()) {
+        <div class="loading-state">
+            <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+            <p>Carregando...</p>
+        </div>
+    }
+</section>

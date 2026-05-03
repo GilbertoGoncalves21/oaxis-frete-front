@@ -1,0 +1,96 @@
+<div class="auth-page">
+  <div class="auth-header">
+    <h2 class="auth-title">Criar conta — Transportadora</h2>
+    <p class="auth-subtitle">Preencha os dados para se cadastrar na plataforma.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>CNPJ</mat-label>
+        <input matInput formControlName="cnpj" mask="00.000.000/0000-00" placeholder="00.000.000/0000-00">
+        @if (form.controls.cnpj.touched && form.controls.cnpj.errors?.['required']) {
+          <mat-error>CNPJ obrigatório</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Razão Social</mat-label>
+        <input matInput formControlName="legalName" placeholder="Transportes Brasil Ltda">
+        @if (form.controls.legalName.touched && form.controls.legalName.errors?.['required']) {
+          <mat-error>Razão social obrigatória</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Nome Fantasia</mat-label>
+        <input matInput formControlName="tradeName" placeholder="Trans Brasil">
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="empresa@email.com">
+        @if (form.controls.email.touched) {
+          @if (form.controls.email.errors?.['required']) {
+            <mat-error>E-mail obrigatório</mat-error>
+          } @else if (form.controls.email.errors?.['email']) {
+            <mat-error>E-mail inválido</mat-error>
+          }
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>WhatsApp</mat-label>
+        <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" placeholder="+55 (11) 99999-0000">
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Senha</mat-label>
+        <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="password">
+        <button mat-icon-button matSuffix type="button" (click)="showPassword.update(v => !v)">
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.touched) {
+          @if (form.controls.password.errors?.['required']) {
+            <mat-error>Senha obrigatória</mat-error>
+          } @else if (form.controls.password.errors?.['minlength']) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Confirmar Senha</mat-label>
+        <input matInput [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="confirmPassword">
+        <button mat-icon-button matSuffix type="button" (click)="showConfirmPassword.update(v => !v)">
+          <mat-icon>{{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.errors?.['required']) {
+          <mat-error>Confirmação obrigatória</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <button mat-flat-button type="submit" class="btn-submit" [disabled]="loading()">
+      Cadastrar
+    </button>
+
+  </form>
+
+  <div class="auth-footer">
+    Já tem conta? <a routerLink="/login">Entrar</a>
+  </div>
+</div>

@@ -1,0 +1,120 @@
+.page-container { width: 100%; }
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title { font-size: 22px; font-weight: 700; color: #202124; margin: 0; }
+.page-subtitle { font-size: 14px; color: #5f6368; margin: 4px 0 0; }
+
+// ─── Form Card ────────────────────────────────────
+.form-card {
+  border-radius: 12px;
+  border: 1px solid #e8eaed;
+  margin-bottom: 20px;
+  mat-card-content { padding: 16px !important; }
+  mat-card-header { padding: 16px 16px 0 !important; }
+}
+
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+// ─── Grid ─────────────────────────────────────────
+.contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.contact-card {
+  border-radius: 12px;
+  border: 1px solid #e8eaed;
+  mat-card-content { padding: 16px !important; }
+}
+
+.contact-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.contact-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #1565c0;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.contact-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #202124;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-job { font-size: 12px; color: #5f6368; margin-top: 2px; }
+
+.badge-main {
+  background: #e8f0fe;
+  color: #1565c0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #5f6368;
+
+  mat-icon { font-size: 15px; width: 15px; height: 15px; color: #9aa0a6; }
+
+  a { color: #25d366; font-weight: 600; text-decoration: none; }
+}
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #f5f5f5;
+  padding-top: 10px;
+  margin-top: 4px;
+
+  button:first-child { margin-right: auto; }
+}
+
+// ─── States ───────────────────────────────────────
+.empty-state, .loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  color: #9aa0a6;
+  gap: 12px;
+
+  mat-icon { font-size: 56px; width: 56px; height: 56px; }
+  p { font-size: 15px; margin: 0; }
+}

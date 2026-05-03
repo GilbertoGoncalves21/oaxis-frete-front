@@ -1,0 +1,124 @@
+.form-container { width: 100%; }
+
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.form-title { font-size: 22px; font-weight: 700; color: #202124; margin: 0; }
+.form-subtitle { font-size: 14px; color: #5f6368; margin: 2px 0 0; }
+
+form { display: flex; flex-direction: column; gap: 16px; }
+
+mat-card {
+  border-radius: 12px;
+  border: 1px solid #e8eaed;
+  mat-card-content { padding: 16px !important; }
+  mat-card-header { padding: 16px 16px 0 !important; }
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #202124;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; color: #1565c0; }
+}
+
+mat-card-content { padding-top: 12px !important; }
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 0 24px;
+}
+
+mat-checkbox { font-size: 14px; }
+
+.contact-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.contact-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 118px;
+  padding: 14px 16px;
+  border: 1px solid #d9e2ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.contact-card:hover {
+  border-color: #8fb6df;
+  background: #fbfdff;
+  box-shadow: 0 10px 24px rgba(21, 43, 72, 0.08);
+}
+
+.contact-card-selected {
+  border-color: #1769c2;
+  background: #f3f8ff;
+  box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.12);
+}
+
+.contact-card-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #c8d3df;
+  border-radius: 50%;
+  color: #1769c2;
+}
+
+.contact-card-check mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.contact-card-name {
+  max-width: calc(100% - 32px);
+  font-size: 14px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.contact-card-role {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #637187;
+}
+
+.contact-card-phone {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1769c2;
+}
+
+.contact-empty,
+.contact-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  color: #637187;
+}

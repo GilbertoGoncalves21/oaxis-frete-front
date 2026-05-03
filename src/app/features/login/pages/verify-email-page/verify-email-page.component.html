@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <div class="auth-header">
+    <h2 class="auth-title">Verificar e-mail</h2>
+    <p class="auth-subtitle">Informe o seu ID de cadastro e o código de 6 dígitos enviado para o seu e-mail.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>ID do cadastro</mat-label>
+      <input matInput formControlName="entityId" placeholder="Cole o ID recebido no e-mail">
+      @if (form.controls.entityId.touched && form.controls.entityId.errors?.['required']) {
+        <mat-error>ID obrigatório</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Código de verificação</mat-label>
+      <input matInput formControlName="code" placeholder="A1B2C3" maxlength="6" style="text-transform: uppercase; letter-spacing: 4px;">
+      @if (form.controls.code.touched) {
+        @if (form.controls.code.errors?.['required']) {
+          <mat-error>Código obrigatório</mat-error>
+        } @else if (form.controls.code.errors?.['minlength'] || form.controls.code.errors?.['maxlength']) {
+          <mat-error>O código deve ter 6 caracteres</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" class="btn-submit" [disabled]="loading()">
+      Verificar
+    </button>
+
+  </form>
+
+  <div class="auth-footer">
+    <a routerLink="/login">← Voltar ao login</a>
+  </div>
+</div>

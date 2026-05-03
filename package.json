@@ -1,32 +1,46 @@
 {
-  "name": "oaxis-frete-front",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
-  "private": true,
-  "packageManager": "npm@10.9.0",
-  "dependencies": {
-    "@angular/common": "^21.2.0",
-    "@angular/compiler": "^21.2.0",
-    "@angular/core": "^21.2.0",
-    "@angular/forms": "^21.2.0",
-    "@angular/platform-browser": "^21.2.0",
-    "@angular/router": "^21.2.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^21.2.7",
-    "@angular/cli": "^21.2.7",
-    "@angular/compiler-cli": "^21.2.0",
-    "jsdom": "^28.0.0",
-    "prettier": "^3.8.1",
-    "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
-  }
+    "name": "oaxis-frete-front",
+    "version": "0.0.0",
+    "scripts": {
+        "ng": "ng",
+        "start": "ng serve",
+        "build": "ng build",
+        "watch": "ng build --watch --configuration development",
+        "test": "ng test"
+    },
+    "private": true,
+    "packageManager": "npm@10.9.0",
+    "dependencies": {
+        "@angular/animations": "^21.2.0",
+        "@angular/cdk": "^21.2.9",
+        "@angular/common": "^21.2.0",
+        "@angular/compiler": "^21.2.0",
+        "@angular/core": "^21.2.0",
+        "@angular/forms": "^21.2.0",
+        "@angular/material": "^21.2.9",
+        "@angular/platform-browser": "^21.2.0",
+        "@angular/router": "^21.2.0",
+        "bootstrap": "^5.3.8",
+        "chart.js": "^4.5.1",
+        "ng2-charts": "^10.0.0",
+        "ngx-currency": "^19.0.0",
+        "ngx-mask": "^21.0.1",
+        "rxjs": "~7.8.0",
+        "sockjs-client": "^1.6.1",
+        "sweetalert2": "^11.26.24",
+        "tslib": "^2.3.0",
+        "websocket": "^1.0.35",
+        "xlsx": "^0.18.5",
+        "zone.js": "~0.15.1"
+    },
+    "devDependencies": {
+        "@angular/build": "^21.2.7",
+        "@angular/cli": "^21.2.7",
+        "@angular/compiler-cli": "^21.2.0",
+        "@types/websocket": "^1.0.10",
+        "jsdom": "^28.0.0",
+        "prettier": "^3.8.1",
+        "typescript": "~5.9.2",
+        "vitest": "4.0.8"
+    }
 }

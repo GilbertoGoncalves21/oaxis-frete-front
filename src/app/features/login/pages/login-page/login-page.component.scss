@@ -1,0 +1,181 @@
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 560px);
+}
+
+.login-card {
+  --oaxis-primary: #0a4f9b;
+  --oaxis-primary-strong: #063f7d;
+  --oaxis-border: #c4d8ef;
+  --oaxis-muted: #5f7a96;
+
+  width: 100%;
+  max-width: 430px;
+  background: #eff6ff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 24px;
+  padding: 30px 30px 26px;
+  box-shadow: 0 18px 36px rgba(8, 52, 105, 0.18);
+
+  @media (max-width: 640px) {
+    border-radius: 20px;
+    padding: 24px 18px;
+  }
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.brand-title {
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--oaxis-primary-strong);
+  margin: 0;
+  letter-spacing: -0.02em;
+
+  @media (max-width: 640px) {
+    font-size: 34px;
+  }
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--oaxis-muted);
+  margin: 6px 0 0;
+}
+
+.login-title {
+  font-size: 21px;
+  font-weight: 700;
+  color: #17395f;
+  margin: 20px 0 0;
+}
+
+.login-tabs {
+  margin-top: 22px;
+
+  ::ng-deep .mat-mdc-tab-header {
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(10, 79, 155, 0.12);
+  }
+
+  ::ng-deep .mat-mdc-tab {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 130px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  ::ng-deep .mdc-tab-indicator__content--underline {
+    border-color: var(--oaxis-primary);
+  }
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  overflow: hidden;
+}
+
+.field-full {
+  width: 100%;
+
+  ::ng-deep .mdc-text-field--outlined {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+}
+
+.btn-login {
+  width: 100%;
+  height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  margin-top: 8px;
+  border-radius: 10px;
+  background: var(--oaxis-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover:not(:disabled) {
+    background: var(--oaxis-primary-strong);
+  }
+
+  mat-spinner {
+    --mdc-circular-progress-active-indicator-color: #fff;
+  }
+}
+
+.login-links {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-create {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--oaxis-border);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--oaxis-primary);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--oaxis-primary);
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+
+.link-forgot {
+  font-size: 12px;
+  color: var(--oaxis-primary);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.login-footer {
+  margin: 24px 0 0;
+  text-align: center;
+  color: #6f87a0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.logo {
+    img {
+        height: 26px;
+        width: auto;
+        border-radius: 6px;
+        transform: scale(1.2);
+    }
+}

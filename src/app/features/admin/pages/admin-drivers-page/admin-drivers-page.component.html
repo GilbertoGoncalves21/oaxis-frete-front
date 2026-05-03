@@ -1,0 +1,75 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Motoristas</h1>
+      <p class="page-subtitle">Gerencie e aprove os motoristas cadastrados na plataforma.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state"><mat-icon>hourglass_empty</mat-icon><p>Carregando...</p></div>
+  } @else if (!drivers().length) {
+    <div class="empty-state"><mat-icon>person</mat-icon><p>Nenhum motorista encontrado.</p></div>
+  } @else {
+    <mat-card class="table-card mat-elevation-z1">
+      <mat-card-content>
+        <table class="data-table" role="table">
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">CPF</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">WhatsApp</th>
+              <th scope="col">Cadastro</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of drivers(); track d.id) {
+              <tr>
+                <td class="name-cell">{{ d.fullName }}</td>
+                <td>{{ d.cpf }}</td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.whatsapp ?? '—' }}</td>
+                <td>{{ d.createdAt | date:'dd/MM/yyyy' }}</td>
+                <td><span class="badge" [class]="statusClass(d.status)">{{ statusLabels[d.status] }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    @if (d.status === 'PENDING') {
+                      <button mat-flat-button color="primary" (click)="approve(d)">
+                        <mat-icon>check_circle</mat-icon> Aprovar
+                      </button>
+                      <button mat-stroked-button color="warn" (click)="reject(d)">
+                        <mat-icon>cancel</mat-icon> Rejeitar
+                      </button>
+                    }
+                    @if (d.status === 'APPROVED') {
+                      <button mat-stroked-button color="warn" (click)="suspend(d)">
+                        <mat-icon>block</mat-icon> Suspender
+                      </button>
+                    }
+                    @if (d.status === 'SUSPENDED') {
+                      <button mat-flat-button (click)="approve(d)">
+                        <mat-icon>lock_open</mat-icon> Reativar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-paginator
+      [length]="totalElements()"
+      [pageSize]="pageSize()"
+      [pageIndex]="pageIndex()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    ></mat-paginator>
+  }
+</div>

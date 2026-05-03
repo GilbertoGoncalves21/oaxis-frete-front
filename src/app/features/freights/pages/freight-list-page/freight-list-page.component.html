@@ -1,0 +1,258 @@
+<section class="page-container">
+    <header class="page-header">
+        <span>
+            <h1 class="page-title">{{ pageTitle }}</h1>
+            <p class="page-subtitle">{{ pageSubtitle }}</p>
+        </span>
+
+        @if (canCreateFreight) {
+            <a mat-flat-button routerLink="/fretes/novo" class="btn-new">
+                <mat-icon>add</mat-icon>
+                Novo Frete
+            </a>
+        }
+    </header>
+
+    <section class="freights-shell">
+        <details
+            class="filters-collapsible"
+            aria-label="Filtros de fretes"
+            [open]="filtersPanelOpen()"
+            (toggle)="onFiltersToggle($event)"
+        >
+            <summary class="filters-summary">
+                <span>Filtros</span>
+
+                @if (hasActiveFilters()) {
+                    <span class="active-filter-indicator">Ativos</span>
+                }
+            </summary>
+
+            <aside class="filters-panel">
+                <section class="filter-section">
+                    <h2>Origem e destino</h2>
+
+                    <label class="filter-field">
+                        <span>Origem</span>
+                        <input
+                            type="search"
+                            [value]="originFilter()"
+                            (input)="setOriginFilter($event)"
+                            list="origin-city-options"
+                            placeholder="Digite sua origem"
+                            autocomplete="off"
+                        />
+                        <datalist id="origin-city-options">
+                            @for (option of originOptions(); track option.label) {
+                                <option [value]="option.label"></option>
+                            }
+                        </datalist>
+                    </label>
+
+                    <label class="filter-field mb-0">
+                        <span>Destino</span>
+                        <input
+                            type="search"
+                            [value]="destinationFilter()"
+                            (input)="setDestinationFilter($event)"
+                            list="destination-city-options"
+                            placeholder="Digite seu destino"
+                            autocomplete="off"
+                        />
+                        <datalist id="destination-city-options">
+                            @for (option of destinationOptions(); track option.label) {
+                                <option [value]="option.label"></option>
+                            }
+                        </datalist>
+                    </label>
+                </section>
+
+                <section class="filter-section filter-section-muted">
+                    <h2>Raio</h2>
+
+                    @for (option of radiusOptions; track option.value) {
+                        <label class="filter-check disabled">
+                            <input type="radio" name="radius" disabled />
+                            <span>{{ option.label }}</span>
+                        </label>
+                    }
+                </section>
+
+                <section class="filter-section">
+                    <h2>Veículo</h2>
+                    <h3>Pesados</h3>
+
+                    @for (vehicleType of vehicleTypeOptions; track vehicleType.value) {
+                        <label class="filter-check">
+                            <input
+                                type="checkbox"
+                                [checked]="isVehicleTypeSelected(vehicleType.value)"
+                                (change)="toggleVehicleType(vehicleType.value)"
+                            />
+                            <span>{{ vehicleType.label }}</span>
+                        </label>
+                    }
+                </section>
+            </aside>
+        </details>
+
+        <section class="results-panel">
+            <section class="visibility-banner">
+                <span class="banner-icon">
+                    <mat-icon>visibility</mat-icon>
+                </span>
+                <span>{{ visibilityBannerText }}</span>
+            </section>
+
+            <section class="results-summary">
+                <span>
+                    <strong>{{ resultCount() | number: '1.0-0' : 'pt-BR' }}</strong>
+                    {{ resultLabel }}
+                </span>
+
+                @if (hasActiveFilters()) {
+                    <button type="button" class="clear-filter-btn" (click)="clearFilters()">
+                        Limpar filtros
+                    </button>
+                }
+            </section>
+
+            @if (loading()) {
+                <section class="loading-state">
+                    <mat-icon>hourglass_empty</mat-icon>
+                    <p>Carregando...</p>
+                </section>
+            } @else if (!filteredFreights().length) {
+                <section class="empty-state">
+                    <mat-icon>local_shipping</mat-icon>
+                    <p>Nenhum frete encontrado.</p>
+                    @if (canCreateFreight) {
+                        <a mat-flat-button routerLink="/fretes/novo">Criar primeiro frete</a>
+                    }
+                </section>
+            } @else {
+                <section class="freight-list">
+                    @for (freight of filteredFreights(); track freight.id) {
+                        <section class="freight-row">
+                            <a class="freight-row-link" [routerLink]="['/fretes', freight.id]">
+                                <span class="freight-side">
+                                    <span class="freight-source">{{ freight.carrierName }}</span>
+                                    <span class="freight-code">{{ freight.code }}</span>
+                                </span>
+
+                                <span class="route-box">
+                                    <span class="route-timeline">
+                                        <span class="route-dot"></span>
+                                        <span class="route-line"></span>
+                                        <span class="route-square"></span>
+                                    </span>
+
+                                    <span class="route-cities">
+                                        <strong>{{ freight.originLocation }}</strong>
+                                        <strong>{{ freight.destinationLocation }}</strong>
+                                    </span>
+                                </span>
+
+                                <span class="freight-tags">
+                                    @if (freight.cargoType) {
+                                        <span class="freight-tag">{{ freight.cargoType }}</span>
+                                    }
+
+                                    @if (freight.requiredVehicleType) {
+                                        <span class="freight-tag">{{
+                                            getVehicleLabel(freight.requiredVehicleType)
+                                        }}</span>
+                                    }
+
+                                    @if (freight.pickupDate) {
+                                        <span class="freight-tag">{{
+                                            freight.pickupDate | date: 'dd/MM'
+                                        }}</span>
+                                    }
+
+                                    @if (freight.completedAt) {
+                                        <span class="freight-tag freight-completed-date">
+                                            Finalizado em {{ freight.completedAt | date: 'dd/MM' }}
+                                        </span>
+                                    }
+
+                                    <span [class]="statusBadgeClass(freight.status)">
+                                        {{ statusLabels[freight.status] }}
+                                    </span>
+                                </span>
+
+                                <span class="freight-price">
+                                    @if (
+                                        freight.freightValue !== undefined &&
+                                        freight.freightValue !== null
+                                    ) {
+                                        {{
+                                            freight.freightValue
+                                                | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+                                        }}
+                                    } @else {
+                                        A consultar
+                                    }
+                                </span>
+                            </a>
+
+                            @if (
+                                canManageFreightStatus(freight) ||
+                                canCompleteFreight(freight) ||
+                                canEditFreight(freight)
+                            ) {
+                                <div class="freight-row-actions">
+                                    @if (canManageFreightStatus(freight)) {
+                                        <label class="status-select">
+                                            <span>Status</span>
+                                            <select
+                                                [value]="statusSelectValue(freight.status)"
+                                                (change)="changeFreightStatus(freight, $event)"
+                                            >
+                                                <option value="" disabled>Selecionar</option>
+                                                @for (option of statusOptions; track option.value) {
+                                                    <option [value]="option.value">
+                                                        {{ option.label }}
+                                                    </option>
+                                                }
+                                            </select>
+                                        </label>
+                                    }
+
+                                    @if (canCompleteFreight(freight)) {
+                                        <button
+                                            type="button"
+                                            class="row-action-button success-row-action"
+                                            (click)="completeFreight(freight)"
+                                        >
+                                            <mat-icon>done_all</mat-icon>
+                                            Finalizar
+                                        </button>
+                                    }
+
+                                    @if (canEditFreight(freight)) {
+                                        <a
+                                            class="edit-link"
+                                            [routerLink]="['/fretes', freight.id, 'editar']"
+                                        >
+                                            Editar
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </section>
+                    }
+                </section>
+
+                <mat-paginator
+                    [length]="totalElements()"
+                    [pageSize]="pageSize()"
+                    [pageIndex]="pageIndex()"
+                    [pageSizeOptions]="[10, 20, 50]"
+                    (page)="onPage($event)"
+                    showFirstLastButtons
+                ></mat-paginator>
+            }
+        </section>
+    </section>
+</section>

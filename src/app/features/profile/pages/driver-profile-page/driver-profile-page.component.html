@@ -1,0 +1,98 @@
+@if (loading()) {
+  <div class="loading-state"><mat-icon>hourglass_empty</mat-icon><p>Carregando perfil...</p></div>
+} @else if (profile(); as p) {
+  <div class="profile-container">
+    <div class="profile-header">
+      <div class="avatar">{{ p.fullName[0] | uppercase }}</div>
+      <div>
+        <h1 class="profile-name">{{ p.fullName }}</h1>
+        <div class="profile-email">{{ p.email }}</div>
+        <div class="profile-cpf">CPF: {{ p.cpf }}</div>
+      </div>
+    </div>
+
+    <mat-tab-group>
+
+      <!-- Dados Pessoais -->
+      <mat-tab label="Dados Pessoais">
+        <div class="tab-content">
+          <div class="info-row">
+            <div class="info-field"><label>CPF</label><span>{{ p.cpf }}</span></div>
+            <div class="info-field"><label>E-mail</label><span>{{ p.email }}</span></div>
+          </div>
+          <mat-divider class="divider"></mat-divider>
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <h3 class="section-title">Informações Editáveis</h3>
+            <div class="row g-3">
+              <div class="col-12 col-md-5">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Nome Completo *</mat-label>
+                  <input matInput formControlName="fullName" />
+                </mat-form-field>
+              </div>
+              <div class="col-12 col-md-4">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>WhatsApp *</mat-label>
+                  <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" />
+                </mat-form-field>
+              </div>
+              <div class="col-12">
+                <button mat-flat-button type="submit" [disabled]="saving()">
+                @if (saving()) { <span>Salvando...</span> } @else { <mat-icon>save</mat-icon> }
+                {{ saving() ? '' : 'Salvar' }}
+              </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- Alterar Senha -->
+      <mat-tab label="Alterar Senha">
+        <div class="tab-content">
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <div class="row g-3">
+              <div class="col-12 col-md-4">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Senha Atual *</mat-label>
+                  <input matInput formControlName="currentPassword" [type]="showCurrentPwd() ? 'text' : 'password'" />
+                  <button mat-icon-button matSuffix type="button" (click)="showCurrentPwd.set(!showCurrentPwd())" [attr.aria-label]="'Mostrar senha atual'">
+                    <mat-icon>{{ showCurrentPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                </mat-form-field>
+              </div>
+              <div class="col-12 col-md-4">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Nova Senha *</mat-label>
+                  <input matInput formControlName="newPassword" [type]="showNewPwd() ? 'text' : 'password'" />
+                  <button mat-icon-button matSuffix type="button" (click)="showNewPwd.set(!showNewPwd())" [attr.aria-label]="'Mostrar nova senha'">
+                    <mat-icon>{{ showNewPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                </mat-form-field>
+              </div>
+              <div class="col-12 col-md-4">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Confirmar Nova Senha *</mat-label>
+                  <input matInput formControlName="confirmPassword" [type]="showConfirmPwd() ? 'text' : 'password'" />
+                  <button mat-icon-button matSuffix type="button" (click)="showConfirmPwd.set(!showConfirmPwd())" [attr.aria-label]="'Mostrar confirmação de senha'">
+                    <mat-icon>{{ showConfirmPwd() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (passwordForm.hasError('passwordMismatch') && passwordForm.controls.confirmPassword.touched) {
+                    <mat-error>Senhas não coincidem</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+              <div class="col-12">
+                <button mat-flat-button type="submit" [disabled]="savingPassword()">
+                @if (savingPassword()) { <span>Salvando...</span> } @else { <mat-icon>lock</mat-icon> }
+                {{ savingPassword() ? '' : 'Alterar Senha' }}
+              </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+}

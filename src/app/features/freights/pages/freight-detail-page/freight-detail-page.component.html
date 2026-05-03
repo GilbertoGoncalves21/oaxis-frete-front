@@ -1,0 +1,424 @@
+@if (loading()) {
+    <section class="loading-state" aria-live="polite">
+        <mat-icon>hourglass_empty</mat-icon>
+        <p>Carregando...</p>
+    </section>
+} @else if (freight(); as f) {
+    <section class="freight-detail-page">
+        <header class="freight-hero">
+            <div class="hero-main">
+                <a mat-icon-button routerLink="/fretes" class="back-button" aria-label="Voltar para fretes">
+                    <mat-icon>arrow_back</mat-icon>
+                </a>
+
+                <div class="hero-copy">
+                    <span class="hero-kicker">Frete {{ f.code }}</span>
+                    <h1>
+                        <span>{{ f.originLocation }}</span>
+                        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                        <span>{{ f.destinationLocation }}</span>
+                    </h1>
+
+                    <div class="hero-meta">
+                        <span [attr.class]="'status-pill ' + statusClass(f.status)">
+                            {{ statusLabels[f.status] }}
+                        </span>
+                        <span class="carrier-chip">
+                            <mat-icon aria-hidden="true">business</mat-icon>
+                            {{ f.carrierName }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            @if (role === 'CARRIER' || role === 'DRIVER') {
+                <div class="hero-actions" aria-label="Ações do frete">
+                    @if (role === 'CARRIER' && f.status === 'DRAFT') {
+                        <button mat-flat-button class="primary-action" (click)="publish()">
+                            <mat-icon>publish</mat-icon>
+                            Publicar
+                        </button>
+                    }
+                    @if (role === 'CARRIER' && canEdit(f)) {
+                        <a mat-stroked-button class="secondary-action" [routerLink]="['/fretes', f.id, 'editar']">
+                            <mat-icon>edit</mat-icon>
+                            Editar
+                        </a>
+                    }
+                    @if (role === 'CARRIER' && f.status !== 'COMPLETED' && f.status !== 'CANCELLED') {
+                        <button mat-stroked-button class="danger-action" (click)="cancel()">
+                            <mat-icon>cancel</mat-icon>
+                            Cancelar
+                        </button>
+                    }
+                    @if (canCompleteFreight(f)) {
+                        <button mat-flat-button class="success-action" (click)="completeFreight()">
+                            <mat-icon>done_all</mat-icon>
+                            Finalizar
+                        </button>
+                    }
+                </div>
+            }
+        </header>
+
+        <section class="quick-grid" aria-label="Dados principais do frete">
+            <article class="quick-tile price-tile">
+                <span class="quick-icon">
+                    <mat-icon aria-hidden="true">payments</mat-icon>
+                </span>
+                <span class="field-label">Valor do frete</span>
+                <strong>
+                    {{ moneyText(f.freightValue) }}
+                </strong>
+                <small>{{ f.negotiable ? 'Negociável' : 'Valor fixo' }}</small>
+            </article>
+
+            <article class="quick-tile">
+                <span class="quick-icon soft-blue">
+                    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                </span>
+                <span class="field-label">Carga</span>
+                <strong>{{ f.cargoType || 'Não informada' }}</strong>
+                @if (hasNumber(f.weightKg) || hasNumber(f.volumeM3)) {
+                    <small>
+                        @if (hasNumber(f.weightKg)) {
+                            {{ numberText(f.weightKg, 'kg') }}
+                        }
+                        @if (hasNumber(f.weightKg) && hasNumber(f.volumeM3)) {
+                            ·
+                        }
+                        @if (hasNumber(f.volumeM3)) {
+                            {{ numberText(f.volumeM3, 'm³') }}
+                        }
+                    </small>
+                }
+            </article>
+
+            <article class="quick-tile">
+                <span class="quick-icon soft-green">
+                    <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                </span>
+                <span class="field-label">Veículo</span>
+                <strong>
+                    @if (f.requiredVehicleType) {
+                        {{ getVehicleLabel(f.requiredVehicleType) }}
+                    } @else {
+                        Não informado
+                    }
+                </strong>
+                @if (f.requiredBodyType) {
+                    <small>{{ getBodyLabel(f.requiredBodyType) }}</small>
+                }
+            </article>
+
+            <article class="quick-tile">
+                <span class="quick-icon soft-amber">
+                    <mat-icon aria-hidden="true">toll</mat-icon>
+                </span>
+                <span class="field-label">Pedágio</span>
+                <strong>{{ f.tollIncluded ? 'Incluído' : 'Não incluído' }}</strong>
+                <small>{{ f.requiresTracker ? 'Rastreador obrigatório' : 'Sem rastreador obrigatório' }}</small>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <main class="detail-stack">
+                <section class="detail-panel">
+                    <header class="panel-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">route</mat-icon></span>
+                        <span>
+                            <h2>Rota e datas</h2>
+                            <p>Coleta, entrega e janelas operacionais</p>
+                        </span>
+                    </header>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <span class="timeline-dot origin-marker" aria-hidden="true"></span>
+                            <div>
+                                <span class="field-label">Ponto de coleta</span>
+                                <strong>{{ f.originLocation }}</strong>
+                                @if (f.pickupAddress) {
+                                    <p>{{ f.pickupAddress }}</p>
+                                }
+                            </div>
+                            <div class="date-chip">
+                                <mat-icon aria-hidden="true">calendar_today</mat-icon>
+                                <span>
+                                    @if (f.pickupDate) {
+                                        {{ f.pickupDate | date: 'dd/MM/yyyy' }}
+                                        @if (f.pickupTime) {
+                                            às {{ f.pickupTime }}
+                                        }
+                                    } @else {
+                                        A combinar
+                                    }
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <span class="timeline-dot destination-marker" aria-hidden="true"></span>
+                            <div>
+                                <span class="field-label">Ponto de entrega</span>
+                                <strong>{{ f.destinationLocation }}</strong>
+                                @if (f.deliveryAddress) {
+                                    <p>{{ f.deliveryAddress }}</p>
+                                }
+                            </div>
+                            <div class="date-chip">
+                                <mat-icon aria-hidden="true">event_available</mat-icon>
+                                <span>
+                                    @if (f.deliveryDate) {
+                                        {{ f.deliveryDate | date: 'dd/MM/yyyy' }}
+                                        @if (f.deliveryTime) {
+                                            às {{ f.deliveryTime }}
+                                        }
+                                    } @else {
+                                        Sem previsão
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="detail-panel">
+                    <header class="panel-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">inventory_2</mat-icon></span>
+                        <span>
+                            <h2>Carga</h2>
+                            <p>Produto, medidas e cuidados</p>
+                        </span>
+                    </header>
+
+                    <dl class="cargo-grid row g-3">
+                        <div class="col-12 col-md">
+                            <div class="cargo-field">
+                                <dt>Tipo de carga</dt>
+                                <dd>{{ f.cargoType || 'Não informado' }}</dd>
+                            </div>
+                        </div>
+                        @if (hasNumber(f.weightKg)) {
+                            <div class="col-12 col-md">
+                                <div class="cargo-field">
+                                    <dt>Peso</dt>
+                                    <dd>{{ numberText(f.weightKg, 'kg') }}</dd>
+                                </div>
+                            </div>
+                        }
+                        @if (hasNumber(f.volumeM3)) {
+                            <div class="col-12 col-md">
+                                <div class="cargo-field">
+                                    <dt>Volume</dt>
+                                    <dd>{{ numberText(f.volumeM3, 'm³') }}</dd>
+                                </div>
+                            </div>
+                        }
+                        @if (hasNumber(f.merchandiseValue)) {
+                            <div class="col-12 col-md">
+                                <div class="cargo-field">
+                                    <dt>Valor da mercadoria</dt>
+                                    <dd>{{ moneyText(f.merchandiseValue) }}</dd>
+                                </div>
+                            </div>
+                        }
+                        @if (f.cargoDescription) {
+                            <div class="col-12">
+                                <div class="cargo-field">
+                                    <dt>Descrição</dt>
+                                    <dd>{{ f.cargoDescription }}</dd>
+                                </div>
+                            </div>
+                        }
+                    </dl>
+
+                    @if (f.cargoNotes) {
+                        <section class="note-box">
+                            <span class="field-label">Observações da carga</span>
+                            <p>{{ f.cargoNotes }}</p>
+                        </section>
+                    }
+                </section>
+
+                <section class="detail-panel">
+                    <header class="panel-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">local_shipping</mat-icon></span>
+                        <span>
+                            <h2>Veículo e motorista</h2>
+                            <p>Requisitos para aceitar a viagem</p>
+                        </span>
+                    </header>
+
+                    <dl class="info-grid">
+                        <div>
+                            <dt>Tipo de veículo</dt>
+                            <dd>
+                                @if (f.requiredVehicleType) {
+                                    {{ getVehicleLabel(f.requiredVehicleType) }}
+                                } @else {
+                                    Não informado
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Carroceria</dt>
+                            <dd>
+                                @if (f.requiredBodyType) {
+                                    {{ getBodyLabel(f.requiredBodyType) }}
+                                } @else {
+                                    Não informada
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Rastreador</dt>
+                            <dd>
+                                <span [class]="f.requiresTracker ? 'yes-pill' : 'neutral-pill'">
+                                    {{ f.requiresTracker ? 'Obrigatório' : 'Não obrigatório' }}
+                                </span>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if (f.driverNotes) {
+                        <section class="note-box">
+                            <span class="field-label">Observações para o motorista</span>
+                            <p>{{ f.driverNotes }}</p>
+                        </section>
+                    }
+                </section>
+
+                <section class="detail-panel">
+                    <header class="panel-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">account_balance_wallet</mat-icon></span>
+                        <span>
+                            <h2>Frete e pagamento</h2>
+                            <p>Condições financeiras</p>
+                        </span>
+                    </header>
+
+                    <dl class="info-grid payment-grid">
+                        <div class="featured-value">
+                            <dt>Valor do frete</dt>
+                            <dd>{{ moneyText(f.freightValue) }}</dd>
+                        </div>
+                        <div>
+                            <dt>Negociável</dt>
+                            <dd>{{ f.negotiable ? 'Sim' : 'Não' }}</dd>
+                        </div>
+                        @if (hasNumber(f.advance)) {
+                            <div>
+                                <dt>Adiantamento</dt>
+                                <dd>{{ moneyText(f.advance) }}</dd>
+                            </div>
+                        }
+                        @if (hasNumber(f.balance)) {
+                            <div>
+                                <dt>Saldo</dt>
+                                <dd>{{ moneyText(f.balance) }}</dd>
+                            </div>
+                        }
+                        <div>
+                            <dt>Pedágio incluído</dt>
+                            <dd>{{ f.tollIncluded ? 'Sim' : 'Não' }}</dd>
+                        </div>
+                        @if (f.paymentMethod) {
+                            <div>
+                                <dt>Forma de pagamento</dt>
+                                <dd>{{ f.paymentMethod }}</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            </main>
+
+            <aside class="side-stack" aria-label="Contatos do frete">
+                <section class="side-panel contact-panel">
+                    <header class="side-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">support_agent</mat-icon></span>
+                        <span>
+                            <h2>Contatos</h2>
+                            <p>{{ contactCountText(f) }}</p>
+                        </span>
+                    </header>
+
+                    @if (hasFreightContacts(f)) {
+                        <div class="contact-list">
+                            @for (contact of getFreightContacts(f); track contact.label + contact.name + contact.whatsapp) {
+                                <button
+                                    type="button"
+                                    class="contact-row contact-trigger"
+                                    (click)="openContactDialog(contact)"
+                                >
+                                    <span class="avatar small-avatar">{{ contactInitial(contact.name) }}</span>
+                                    <span>
+                                        <strong>{{ contact.name }}</strong>
+                                        @if (contact.jobTitle) {
+                                            <small>{{ contact.jobTitle }}</small>
+                                        }
+                                        <small>Clique para ver opções de contato</small>
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    } @else {
+                        <p class="empty-copy">Nenhum contato informado.</p>
+                    }
+                </section>
+
+                <section class="side-panel status-panel">
+                    <header class="side-heading compact-heading">
+                        <span class="panel-icon"><mat-icon aria-hidden="true">fact_check</mat-icon></span>
+                        <span>
+                            <h2>Status</h2>
+                            <p>Histórico do anúncio</p>
+                        </span>
+                    </header>
+
+                    <dl class="status-list">
+                        <div>
+                            <dt>Situação atual</dt>
+                            <dd>
+                                <span [attr.class]="'status-pill ' + statusClass(f.status)">
+                                    {{ statusLabels[f.status] }}
+                                </span>
+                            </dd>
+                        </div>
+                        @if (canManageFreightStatus(f)) {
+                            <div class="status-control-row">
+                                <dt>Alterar status</dt>
+                                <dd>
+                                    <select
+                                        class="status-select"
+                                        [value]="statusSelectValue(f.status)"
+                                        (change)="changeFreightStatus($event)"
+                                    >
+                                        <option value="" disabled>Selecionar</option>
+                                        @for (option of statusOptions; track option.value) {
+                                            <option [value]="option.value">
+                                                {{ option.label }}
+                                            </option>
+                                        }
+                                    </select>
+                                </dd>
+                            </div>
+                        }
+                        @if (f.publishedAt) {
+                            <div>
+                                <dt>Publicado em</dt>
+                                <dd>{{ f.publishedAt | date: 'dd/MM/yyyy' }}</dd>
+                            </div>
+                        }
+                        @if (f.updatedAt) {
+                            <div>
+                                <dt>Atualizado em</dt>
+                                <dd>{{ f.updatedAt | date: 'dd/MM/yyyy' }}</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            </aside>
+        </section>
+    </section>
+}

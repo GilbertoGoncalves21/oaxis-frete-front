@@ -1,0 +1,4174 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Oaxis Frete API",
+    "description": "Documentação da API do backend Oaxis Frete",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "cookieAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Contacts",
+      "description": "Gerenciamento de contatos da transportadora"
+    },
+    {
+      "name": "Freights",
+      "description": "Gerenciamento de fretes"
+    },
+    {
+      "name": "Plans",
+      "description": "Planos disponíveis na plataforma"
+    },
+    {
+      "name": "Auth",
+      "description": "Endpoints de autenticação e gerenciamento de sessão"
+    },
+    {
+      "name": "Carriers",
+      "description": "Gerenciamento de transportadoras"
+    },
+    {
+      "name": "Dashboard",
+      "description": "Dados resumidos do dashboard por perfil"
+    },
+    {
+      "name": "Drivers",
+      "description": "Gerenciamento de motoristas"
+    }
+  ],
+  "paths": {
+    "/api/freights/{id}": {
+      "get": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Detalhe do frete",
+        "description": "Retorna todas as informações de um frete pelo ID.",
+        "operationId": "getById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do frete",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "f5555555-0000-0000-0000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Frete retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreightResponse"
+                },
+                "examples": {
+                  "Frete detalhado": {
+                    "description": "Frete detalhado",
+                    "value": {
+                      "id": "f5555555-0000-0000-0000-000000000001",
+                      "code": "FRT-20250315-A1B2C3D4",
+                      "carrierId": "b1111111-0000-0000-0000-000000000001",
+                      "carrierName": "Trans Brasil",
+                      "originState": "SP",
+                      "originCity": "São Paulo",
+                      "pickupAddress": "Av. Paulista, 1000 - Bela Vista",
+                      "destinationState": "RJ",
+                      "destinationCity": "Rio de Janeiro",
+                      "deliveryAddress": "Av. Brasil, 500 - Centro",
+                      "pickupDate": "2025-03-20",
+                      "pickupTime": "08:00",
+                      "deliveryDate": "2025-03-21",
+                      "deliveryTime": "18:00",
+                      "cargoType": "Eletrônicos",
+                      "cargoDescription": "Notebooks e tablets embalados",
+                      "weightKg": 1200,
+                      "volumeM3": 8.5,
+                      "merchandiseValue": 150000,
+                      "cargoNotes": "Carga frágil, manusear com cuidado",
+                      "requiredVehicleType": "TRUCK",
+                      "requiredBodyType": "BOX",
+                      "requiresTracker": true,
+                      "requiresVerifiedDriver": true,
+                      "driverNotes": "Motorista deve ter experiência com carga eletrônica",
+                      "freightValue": 3500,
+                      "negotiable": false,
+                      "advance": 1000,
+                      "balance": 2500,
+                      "tollIncluded": true,
+                      "paymentMethod": "PIX",
+                      "responsibleName": "Carlos Oliveira",
+                      "responsibleWhatsapp": "+5511999990001",
+                      "responsibleEmail": "carlos@transbrasil.com.br",
+                      "responsibleJobTitle": "Gerente de Operações",
+                      "status": "PUBLISHED",
+                      "publishedAt": "2025-03-15T08:00:00",
+                      "additionalContacts": [
+                        {
+                          "id": "g6666666-0000-0000-0000-000000000001",
+                          "name": "Ana Financeiro",
+                          "whatsapp": "+5511977770001",
+                          "email": "ana@transbrasil.com.br",
+                          "jobTitle": "Analista Financeiro"
+                        }
+                      ],
+                      "createdAt": "2025-03-14T16:00:00",
+                      "updatedAt": "2025-03-15T08:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Frete não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Freight not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Atualizar frete",
+        "description": "Atualiza os dados de um frete nos status DRAFT ou PUBLISHED.",
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do frete",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "f5555555-0000-0000-0000-000000000001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreightRequest"
+              },
+              "examples": {
+                "Atualização": {
+                  "description": "Atualização",
+                  "value": {
+                    "originState": "SP",
+                    "originCity": "Campinas",
+                    "pickupAddress": "Rua das Flores, 200 - Centro",
+                    "destinationState": "MG",
+                    "destinationCity": "Belo Horizonte",
+                    "deliveryAddress": "Av. do Contorno, 1500 - Savassi",
+                    "pickupDate": "2025-03-22",
+                    "pickupTime": "07:00",
+                    "deliveryDate": "2025-03-23",
+                    "deliveryTime": "17:00",
+                    "cargoType": "Alimentos",
+                    "cargoDescription": "Produtos não perecíveis",
+                    "weightKg": 5000,
+                    "volumeM3": 20,
+                    "merchandiseValue": 30000,
+                    "cargoNotes": null,
+                    "requiredVehicleType": "TRUCK",
+                    "requiredBodyType": "DRY_CARGO",
+                    "requiresTracker": false,
+                    "requiresVerifiedDriver": false,
+                    "driverNotes": null,
+                    "freightValue": 2800,
+                    "negotiable": true,
+                    "advance": 800,
+                    "balance": 2000,
+                    "tollIncluded": false,
+                    "paymentMethod": "Transferência",
+                    "responsibleName": "Carlos Oliveira",
+                    "responsibleWhatsapp": "+5511999990001",
+                    "responsibleEmail": "carlos@transbrasil.com.br",
+                    "responsibleJobTitle": "Gerente",
+                    "additionalContacts": []
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Frete atualizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreightResponse"
+                },
+                "examples": {
+                  "Frete atualizado": {
+                    "description": "Frete atualizado",
+                    "value": {
+                      "id": "f5555555-0000-0000-0000-000000000001",
+                      "code": "FRT-20250315-A1B2C3D4",
+                      "carrierId": "b1111111-0000-0000-0000-000000000001",
+                      "carrierName": "Trans Brasil",
+                      "originState": "SP",
+                      "originCity": "São Paulo",
+                      "pickupAddress": "Av. Paulista, 1000 - Bela Vista",
+                      "destinationState": "RJ",
+                      "destinationCity": "Rio de Janeiro",
+                      "deliveryAddress": "Av. Brasil, 500 - Centro",
+                      "pickupDate": "2025-03-20",
+                      "pickupTime": "08:00",
+                      "deliveryDate": "2025-03-21",
+                      "deliveryTime": "18:00",
+                      "cargoType": "Eletrônicos",
+                      "cargoDescription": "Notebooks e tablets embalados",
+                      "weightKg": 1200,
+                      "volumeM3": 8.5,
+                      "merchandiseValue": 150000,
+                      "cargoNotes": "Carga frágil, manusear com cuidado",
+                      "requiredVehicleType": "TRUCK",
+                      "requiredBodyType": "BOX",
+                      "requiresTracker": true,
+                      "requiresVerifiedDriver": true,
+                      "driverNotes": "Motorista deve ter experiência com carga eletrônica",
+                      "freightValue": 3500,
+                      "negotiable": false,
+                      "advance": 1000,
+                      "balance": 2500,
+                      "tollIncluded": true,
+                      "paymentMethod": "PIX",
+                      "responsibleName": "Carlos Oliveira",
+                      "responsibleWhatsapp": "+5511999990001",
+                      "responsibleEmail": "carlos@transbrasil.com.br",
+                      "responsibleJobTitle": "Gerente de Operações",
+                      "status": "PUBLISHED",
+                      "publishedAt": "2025-03-15T08:00:00",
+                      "additionalContacts": [
+                        {
+                          "id": "g6666666-0000-0000-0000-000000000001",
+                          "name": "Ana Financeiro",
+                          "whatsapp": "+5511977770001",
+                          "email": "ana@transbrasil.com.br",
+                          "jobTitle": "Analista Financeiro"
+                        }
+                      ],
+                      "createdAt": "2025-03-14T16:00:00",
+                      "updatedAt": "2025-03-15T08:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "originState: size must be between 0 and 2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou frete de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Frete não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Freight not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Frete não pode ser editado no status atual",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Cannot edit a freight in status COMPLETED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/drivers/me": {
+      "get": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Obter dados do motorista autenticado",
+        "description": "Retorna o perfil completo do motorista logado.",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Dados retornados com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponse"
+                },
+                "examples": {
+                  "Motorista": {
+                    "description": "Motorista",
+                    "value": {
+                      "id": "c2222222-0000-0000-0000-000000000001",
+                      "cpf": "123.456.789-00",
+                      "fullName": "João da Silva",
+                      "email": "joao.silva@email.com",
+                      "whatsapp": "+5511988880001",
+                      "status": "APPROVED",
+                      "createdAt": "2025-02-10T08:30:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Motorista não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Driver not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Atualizar dados do motorista",
+        "description": "Atualiza as informações cadastrais do motorista autenticado.",
+        "operationId": "update_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverUpdateRequest"
+              },
+              "examples": {
+                "Atualização": {
+                  "description": "Atualização",
+                  "value": {
+                    "fullName": "João da Silva Santos",
+                    "email": "joao.santos@email.com",
+                    "whatsapp": "+5511988880002"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Dados atualizados com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponse"
+                },
+                "examples": {
+                  "Motorista atualizado": {
+                    "description": "Motorista atualizado",
+                    "value": {
+                      "id": "c2222222-0000-0000-0000-000000000001",
+                      "cpf": "123.456.789-00",
+                      "fullName": "João da Silva Santos",
+                      "email": "joao.santos@email.com",
+                      "whatsapp": "+5511988880002",
+                      "status": "APPROVED",
+                      "createdAt": "2025-02-10T08:30:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "email: must be a well-formed email address"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Motorista não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Driver not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email já em uso",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Email already in use"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Cancelar conta",
+        "description": "Realiza o cancelamento (soft delete) da conta do motorista autenticado.",
+        "operationId": "cancelAccount",
+        "responses": {
+          "204": {
+            "description": "Conta cancelada com sucesso"
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Motorista não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Driver not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/contacts/{id}": {
+      "put": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Atualizar contato",
+        "description": "Atualiza os dados de um contato da transportadora autenticada.",
+        "operationId": "update_3",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do contato a ser atualizado",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "d3333333-0000-0000-0000-000000000001"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactRequest"
+              },
+              "examples": {
+                "Atualização": {
+                  "description": "Atualização",
+                  "value": {
+                    "name": "Carlos Oliveira Atualizado",
+                    "whatsapp": "+5511977770003",
+                    "email": "carlos.novo@transbrasil.com.br",
+                    "jobTitle": "Diretor de Operações",
+                    "mainContact": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Contato atualizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                },
+                "examples": {
+                  "Contato atualizado": {
+                    "description": "Contato atualizado",
+                    "value": {
+                      "id": "d3333333-0000-0000-0000-000000000001",
+                      "name": "Carlos Oliveira Atualizado",
+                      "whatsapp": "+5511977770003",
+                      "email": "carlos.novo@transbrasil.com.br",
+                      "jobTitle": "Diretor de Operações",
+                      "mainContact": true,
+                      "createdAt": "2025-01-20T09:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "name: must not be blank"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou contato de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contato não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Contact not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Remover contato",
+        "description": "Remove um contato da transportadora autenticada.",
+        "operationId": "delete_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do contato a ser removido",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "d3333333-0000-0000-0000-000000000002"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Contato removido com sucesso"
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou contato de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contato não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Contact not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/carriers/me": {
+      "get": {
+        "tags": [
+          "Carriers"
+        ],
+        "summary": "Obter dados da transportadora autenticada",
+        "description": "Retorna o perfil completo da transportadora logada.",
+        "operationId": "getMe_1",
+        "responses": {
+          "200": {
+            "description": "Dados retornados com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrierResponse"
+                },
+                "examples": {
+                  "Transportadora": {
+                    "description": "Transportadora",
+                    "value": {
+                      "id": "b1111111-0000-0000-0000-000000000001",
+                      "cnpj": "12.345.678/0001-99",
+                      "legalName": "Transportes Brasil Ltda",
+                      "tradeName": "Trans Brasil",
+                      "email": "contato@transbrasil.com.br",
+                      "whatsapp": "+5511999990001",
+                      "isAdmin": false,
+                      "status": "ACTIVE",
+                      "planId": "a0000000-0000-0000-0000-000000000002",
+                      "planName": "Transportadora",
+                      "createdAt": "2025-01-15T10:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Carriers"
+        ],
+        "summary": "Atualizar dados da transportadora",
+        "description": "Atualiza as informações cadastrais da transportadora autenticada.",
+        "operationId": "update_4",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarrierUpdateRequest"
+              },
+              "examples": {
+                "Atualização": {
+                  "description": "Atualização",
+                  "value": {
+                    "legalName": "Transportes Brasil Ltda",
+                    "tradeName": "Trans Brasil 2025",
+                    "email": "novoemail@transbrasil.com.br",
+                    "whatsapp": "+5511999990002"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Dados atualizados com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrierResponse"
+                },
+                "examples": {
+                  "Transportadora atualizada": {
+                    "description": "Transportadora atualizada",
+                    "value": {
+                      "id": "b1111111-0000-0000-0000-000000000001",
+                      "cnpj": "12.345.678/0001-99",
+                      "legalName": "Transportes Brasil Ltda",
+                      "tradeName": "Trans Brasil 2025",
+                      "email": "novoemail@transbrasil.com.br",
+                      "whatsapp": "+5511999990002",
+                      "isAdmin": false,
+                      "status": "ACTIVE",
+                      "planId": "a0000000-0000-0000-0000-000000000002",
+                      "planName": "Transportadora",
+                      "createdAt": "2025-01-15T10:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "email: must be a well-formed email address"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email já em uso",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Email already in use"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Carriers"
+        ],
+        "summary": "Cancelar conta",
+        "description": "Realiza o cancelamento (soft delete) da conta da transportadora autenticada.",
+        "operationId": "cancelAccount_1",
+        "responses": {
+          "204": {
+            "description": "Conta cancelada com sucesso"
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/verify-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Verificar e-mail",
+        "description": "Verifica o e-mail do usuário (transportadora ou motorista) através do código enviado por e-mail.",
+        "operationId": "verifyEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailRequest"
+              },
+              "examples": {
+                "Verificação": {
+                  "description": "Verificação",
+                  "value": {
+                    "entityId": "b1111111-0000-0000-0000-000000000001",
+                    "code": "A1B2C3"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "E-mail verificado com sucesso"
+          },
+          "400": {
+            "description": "Código inválido ou expirado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Invalid or expired verification code"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Entidade não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Entity not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Redefinir senha",
+        "description": "Redefine a senha do usuário usando o código de verificação recebido por e-mail.",
+        "operationId": "resetPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              },
+              "examples": {
+                "Redefinição": {
+                  "description": "Redefinição",
+                  "value": {
+                    "entityId": "b1111111-0000-0000-0000-000000000001",
+                    "code": "A1B2C3",
+                    "newPassword": "NovaSenha@456",
+                    "confirmPassword": "NovaSenha@456"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Senha redefinida com sucesso"
+          },
+          "400": {
+            "description": "Código inválido, expirado ou senhas não conferem",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Passwords do not match"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Entidade não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Entity not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/register/driver": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cadastro de motorista",
+        "description": "Registra um novo motorista na plataforma. A conta é criada com status PENDING até aprovação.",
+        "operationId": "registerDriver",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverRegisterRequest"
+              },
+              "examples": {
+                "Novo motorista": {
+                  "description": "Novo motorista",
+                  "value": {
+                    "cpf": "123.456.789-09",
+                    "fullName": "João da Silva",
+                    "email": "joao.silva@email.com",
+                    "whatsapp": "+5511988880001",
+                    "password": "Senha@123",
+                    "confirmPassword": "Senha@123"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Motorista cadastrado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponse"
+                },
+                "examples": {
+                  "Motorista criado": {
+                    "description": "Motorista criado",
+                    "value": {
+                      "id": "c2222222-0000-0000-0000-000000000001",
+                      "cpf": "123.456.789-09",
+                      "fullName": "João da Silva",
+                      "email": "joao.silva@email.com",
+                      "whatsapp": "+5511988880001",
+                      "status": "PENDING",
+                      "createdAt": "2025-03-18T11:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos ou senhas não conferem",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Passwords do not match"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CPF ou e-mail já cadastrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "CPF already in use"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/register/company": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Cadastro de transportadora",
+        "description": "Registra uma nova transportadora na plataforma. A conta é criada com status AWAITING_CONFIRMATION até que o e-mail seja verificado.",
+        "operationId": "registerCompany",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarrierRegisterRequest"
+              },
+              "examples": {
+                "Nova transportadora": {
+                  "description": "Nova transportadora",
+                  "value": {
+                    "cnpj": "12.345.678/0001-99",
+                    "legalName": "Transportes Brasil Ltda",
+                    "tradeName": "Trans Brasil",
+                    "email": "contato@transbrasil.com.br",
+                    "whatsapp": "+5511999990001",
+                    "password": "Senha@123",
+                    "confirmPassword": "Senha@123"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Transportadora cadastrada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrierResponse"
+                },
+                "examples": {
+                  "Transportadora criada": {
+                    "description": "Transportadora criada",
+                    "value": {
+                      "id": "b1111111-0000-0000-0000-000000000001",
+                      "cnpj": "12.345.678/0001-99",
+                      "legalName": "Transportes Brasil Ltda",
+                      "tradeName": "Trans Brasil",
+                      "email": "contato@transbrasil.com.br",
+                      "whatsapp": "+5511999990001",
+                      "isAdmin": false,
+                      "status": "AWAITING_CONFIRMATION",
+                      "planId": null,
+                      "planName": null,
+                      "createdAt": "2025-03-18T10:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos ou senhas não conferem",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Passwords do not match"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "E-mail ou CNPJ já cadastrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Email already in use"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout",
+        "description": "Encerra a sessão do usuário limpando os cookies de autenticação.",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Logout efetuado com sucesso"
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Não autenticado": {
+                    "description": "Não autenticado",
+                    "value": {
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Token ausente ou inválido"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/login/driver": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login de motorista",
+        "description": "Autentica um motorista com CPF e senha. Retorna os dados da sessão e define cookies de acesso.",
+        "operationId": "loginDriver",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverLoginRequest"
+              },
+              "examples": {
+                "Exemplo": {
+                  "description": "Exemplo",
+                  "value": {
+                    "cpf": "123.456.789-09",
+                    "password": "Senha@123"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Login realizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                },
+                "examples": {
+                  "Motorista autenticado": {
+                    "description": "Motorista autenticado",
+                    "value": {
+                      "user": {
+                        "id": "f9e8d7c6-b5a4-3210-fedc-ba9876543210",
+                        "name": "João da Silva",
+                        "cpf": "123.456.789-09",
+                        "role": "DRIVER",
+                        "accountType": "DRIVER"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida — campos obrigatórios ausentes ou mal formatados",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Campo ausente": {
+                    "description": "Campo ausente",
+                    "value": {
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "cpf: must not be blank"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou motorista não aprovado",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Não autorizado": {
+                    "description": "Não autorizado",
+                    "value": {
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Credenciais inválidas ou motorista não aprovado"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/login/company": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login de empresa",
+        "description": "Autentica uma empresa (transportadora) com e-mail e senha. Retorna os dados da sessão e define cookies de acesso.",
+        "operationId": "loginCompany",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyLoginRequest"
+              },
+              "examples": {
+                "Exemplo": {
+                  "description": "Exemplo",
+                  "value": {
+                    "email": "contato@transportadora.com.br",
+                    "password": "Senha@123"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Login realizado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                },
+                "examples": {
+                  "Empresa autenticada": {
+                    "description": "Empresa autenticada",
+                    "value": {
+                      "user": {
+                        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "name": "Transportadora Rápida",
+                        "email": "contato@transportadora.com.br",
+                        "role": "CARRIER",
+                        "accountType": "COMPANY",
+                        "companyId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "companyName": "Transportadora Rápida"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida — campos obrigatórios ausentes ou mal formatados",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Campo ausente": {
+                    "description": "Campo ausente",
+                    "value": {
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "email: must not be blank"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou empresa inativa",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Credenciais inválidas": {
+                    "description": "Credenciais inválidas",
+                    "value": {
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Credenciais inválidas ou empresa inativa"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Esqueci minha senha",
+        "description": "Inicia o fluxo de recuperação de senha. Envia um código para o e-mail do usuário.",
+        "operationId": "forgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              },
+              "examples": {
+                "Recuperação": {
+                  "description": "Recuperação",
+                  "value": {
+                    "email": "contato@transbrasil.com.br",
+                    "document": "12.345.678/0001-99"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Código de recuperação enviado por e-mail (se o cadastro existir)"
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "email: must not be blank"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/freights": {
+      "get": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Listar fretes publicados",
+        "description": "Retorna os fretes publicados/aceitos disponíveis na plataforma. Acessível por transportadoras e motoristas.",
+        "operationId": "listPublished",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de fretes retornada com sucesso",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Fretes publicados": {
+                    "description": "Fretes publicados",
+                    "value": {
+                      "content": [
+                        {
+                          "id": "f5555555-0000-0000-0000-000000000001",
+                          "code": "FRT-20250315-A1B2C3D4",
+                          "originState": "SP",
+                          "originCity": "São Paulo",
+                          "destinationState": "RJ",
+                          "destinationCity": "Rio de Janeiro",
+                          "pickupDate": "2025-03-20",
+                          "deliveryDate": "2025-03-21",
+                          "cargoType": "Eletrônicos",
+                          "requiredVehicleType": "TRUCK",
+                          "freightValue": 3500,
+                          "negotiable": false,
+                          "status": "PUBLISHED",
+                          "carrierName": "Trans Brasil",
+                          "responsibleWhatsapp": "+5511999990001",
+                          "publishedAt": "2025-03-15T08:00:00"
+                        }
+                      ],
+                      "totalElements": 42,
+                      "totalPages": 5,
+                      "size": 10,
+                      "number": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Criar frete",
+        "description": "Cria um novo frete com status RASCUNHO (DRAFT). O frete precisa ser publicado em uma segunda ação.",
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreightRequest"
+              },
+              "examples": {
+                "Novo frete": {
+                  "description": "Novo frete",
+                  "value": {
+                    "originState": "SP",
+                    "originCity": "São Paulo",
+                    "pickupAddress": "Av. Paulista, 1000 - Bela Vista",
+                    "destinationState": "RJ",
+                    "destinationCity": "Rio de Janeiro",
+                    "deliveryAddress": "Av. Brasil, 500 - Centro",
+                    "pickupDate": "2025-03-20",
+                    "pickupTime": "08:00",
+                    "deliveryDate": "2025-03-21",
+                    "deliveryTime": "18:00",
+                    "cargoType": "Eletrônicos",
+                    "cargoDescription": "Notebooks e tablets embalados",
+                    "weightKg": 1200,
+                    "volumeM3": 8.5,
+                    "merchandiseValue": 150000,
+                    "cargoNotes": "Carga frágil",
+                    "requiredVehicleType": "TRUCK",
+                    "requiredBodyType": "BOX",
+                    "requiresTracker": true,
+                    "requiresVerifiedDriver": true,
+                    "driverNotes": "Motorista deve ter experiência com carga eletrônica",
+                    "freightValue": 3500,
+                    "negotiable": false,
+                    "advance": 1000,
+                    "balance": 2500,
+                    "tollIncluded": true,
+                    "paymentMethod": "PIX",
+                    "responsibleName": "Carlos Oliveira",
+                    "responsibleWhatsapp": "+5511999990001",
+                    "responsibleEmail": "carlos@transbrasil.com.br",
+                    "responsibleJobTitle": "Gerente de Operações",
+                    "additionalContacts": [
+                      {
+                        "name": "Ana Financeiro",
+                        "whatsapp": "+5511977770001",
+                        "email": "ana@transbrasil.com.br",
+                        "jobTitle": "Analista Financeiro"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Frete criado com sucesso (status: DRAFT)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreightResponse"
+                },
+                "examples": {
+                  "Frete criado": {
+                    "description": "Frete criado",
+                    "value": {
+                      "id": "f5555555-0000-0000-0000-000000000001",
+                      "code": "FRT-20250315-A1B2C3D4",
+                      "carrierId": "b1111111-0000-0000-0000-000000000001",
+                      "carrierName": "Trans Brasil",
+                      "originState": "SP",
+                      "originCity": "São Paulo",
+                      "pickupAddress": "Av. Paulista, 1000 - Bela Vista",
+                      "destinationState": "RJ",
+                      "destinationCity": "Rio de Janeiro",
+                      "deliveryAddress": "Av. Brasil, 500 - Centro",
+                      "pickupDate": "2025-03-20",
+                      "pickupTime": "08:00",
+                      "deliveryDate": "2025-03-21",
+                      "deliveryTime": "18:00",
+                      "cargoType": "Eletrônicos",
+                      "cargoDescription": "Notebooks e tablets embalados",
+                      "weightKg": 1200,
+                      "volumeM3": 8.5,
+                      "merchandiseValue": 150000,
+                      "cargoNotes": "Carga frágil, manusear com cuidado",
+                      "requiredVehicleType": "TRUCK",
+                      "requiredBodyType": "BOX",
+                      "requiresTracker": true,
+                      "requiresVerifiedDriver": true,
+                      "driverNotes": "Motorista deve ter experiência com carga eletrônica",
+                      "freightValue": 3500,
+                      "negotiable": false,
+                      "advance": 1000,
+                      "balance": 2500,
+                      "tollIncluded": true,
+                      "paymentMethod": "PIX",
+                      "responsibleName": "Carlos Oliveira",
+                      "responsibleWhatsapp": "+5511999990001",
+                      "responsibleEmail": "carlos@transbrasil.com.br",
+                      "responsibleJobTitle": "Gerente de Operações",
+                      "status": "PUBLISHED",
+                      "publishedAt": "2025-03-15T08:00:00",
+                      "additionalContacts": [
+                        {
+                          "id": "g6666666-0000-0000-0000-000000000001",
+                          "name": "Ana Financeiro",
+                          "whatsapp": "+5511977770001",
+                          "email": "ana@transbrasil.com.br",
+                          "jobTitle": "Analista Financeiro"
+                        }
+                      ],
+                      "createdAt": "2025-03-14T16:00:00",
+                      "updatedAt": "2025-03-15T08:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "originState: size must be between 0 and 2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/contacts": {
+      "get": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Listar contatos",
+        "description": "Retorna todos os contatos cadastrados pela transportadora autenticada.",
+        "operationId": "list_1",
+        "responses": {
+          "200": {
+            "description": "Lista de contatos retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContactResponse"
+                  }
+                },
+                "examples": {
+                  "Contatos": {
+                    "description": "Contatos",
+                    "value": [
+                      {
+                        "id": "d3333333-0000-0000-0000-000000000001",
+                        "name": "Carlos Oliveira",
+                        "whatsapp": "+5511977770001",
+                        "email": "carlos@transbrasil.com.br",
+                        "jobTitle": "Gerente de Operações",
+                        "mainContact": true,
+                        "createdAt": "2025-01-20T09:00:00"
+                      },
+                      {
+                        "id": "d3333333-0000-0000-0000-000000000002",
+                        "name": "Ana Costa",
+                        "whatsapp": "+5511977770002",
+                        "email": null,
+                        "jobTitle": "Assistente",
+                        "mainContact": false,
+                        "createdAt": "2025-01-21T14:00:00"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Criar contato",
+        "description": "Cadastra um novo contato para a transportadora autenticada.",
+        "operationId": "create_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactRequest"
+              },
+              "examples": {
+                "Novo contato": {
+                  "description": "Novo contato",
+                  "value": {
+                    "name": "Carlos Oliveira",
+                    "whatsapp": "+5511977770001",
+                    "email": "carlos@transbrasil.com.br",
+                    "jobTitle": "Gerente de Operações",
+                    "mainContact": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Contato criado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                },
+                "examples": {
+                  "Contato criado": {
+                    "description": "Contato criado",
+                    "value": {
+                      "id": "d3333333-0000-0000-0000-000000000001",
+                      "name": "Carlos Oliveira",
+                      "whatsapp": "+5511977770001",
+                      "email": "carlos@transbrasil.com.br",
+                      "jobTitle": "Gerente de Operações",
+                      "mainContact": true,
+                      "createdAt": "2025-01-20T09:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "name: must not be blank"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/freights/{id}/publish": {
+      "patch": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Publicar frete",
+        "description": "Publica um frete com status DRAFT, tornando-o visível para os motoristas.",
+        "operationId": "publish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do frete a ser publicado",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "f5555555-0000-0000-0000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Frete publicado com sucesso (status: PUBLISHED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreightResponse"
+                },
+                "examples": {
+                  "Frete publicado": {
+                    "description": "Frete publicado",
+                    "value": {
+                      "id": "f5555555-0000-0000-0000-000000000001",
+                      "code": "FRT-20250315-A1B2C3D4",
+                      "carrierId": "b1111111-0000-0000-0000-000000000001",
+                      "carrierName": "Trans Brasil",
+                      "originState": "SP",
+                      "originCity": "São Paulo",
+                      "pickupAddress": "Av. Paulista, 1000 - Bela Vista",
+                      "destinationState": "RJ",
+                      "destinationCity": "Rio de Janeiro",
+                      "deliveryAddress": "Av. Brasil, 500 - Centro",
+                      "pickupDate": "2025-03-20",
+                      "pickupTime": "08:00",
+                      "deliveryDate": "2025-03-21",
+                      "deliveryTime": "18:00",
+                      "cargoType": "Eletrônicos",
+                      "cargoDescription": "Notebooks e tablets embalados",
+                      "weightKg": 1200,
+                      "volumeM3": 8.5,
+                      "merchandiseValue": 150000,
+                      "cargoNotes": "Carga frágil, manusear com cuidado",
+                      "requiredVehicleType": "TRUCK",
+                      "requiredBodyType": "BOX",
+                      "requiresTracker": true,
+                      "requiresVerifiedDriver": true,
+                      "driverNotes": "Motorista deve ter experiência com carga eletrônica",
+                      "freightValue": 3500,
+                      "negotiable": false,
+                      "advance": 1000,
+                      "balance": 2500,
+                      "tollIncluded": true,
+                      "paymentMethod": "PIX",
+                      "responsibleName": "Carlos Oliveira",
+                      "responsibleWhatsapp": "+5511999990001",
+                      "responsibleEmail": "carlos@transbrasil.com.br",
+                      "responsibleJobTitle": "Gerente de Operações",
+                      "status": "PUBLISHED",
+                      "publishedAt": "2025-03-15T08:00:00",
+                      "additionalContacts": [
+                        {
+                          "id": "g6666666-0000-0000-0000-000000000001",
+                          "name": "Ana Financeiro",
+                          "whatsapp": "+5511977770001",
+                          "email": "ana@transbrasil.com.br",
+                          "jobTitle": "Analista Financeiro"
+                        }
+                      ],
+                      "createdAt": "2025-03-14T16:00:00",
+                      "updatedAt": "2025-03-15T08:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou frete de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Frete não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Freight not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Somente rascunhos podem ser publicados",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Only drafts can be published"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/freights/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Cancelar frete",
+        "description": "Cancela um frete que não esteja já cancelado ou finalizado.",
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do frete a ser cancelado",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "f5555555-0000-0000-0000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Frete cancelado com sucesso (status: CANCELLED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreightResponse"
+                },
+                "examples": {
+                  "Frete cancelado": {
+                    "description": "Frete cancelado",
+                    "value": {
+                      "id": "f5555555-0000-0000-0000-000000000001",
+                      "code": "FRT-20250315-A1B2C3D4",
+                      "status": "CANCELLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou frete de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Frete não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Freight not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Frete já cancelado ou finalizado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 409,
+                  "error": "Conflict",
+                  "message": "Cannot cancel a freight in status COMPLETED"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/drivers/me/password": {
+      "patch": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Alterar senha",
+        "description": "Altera a senha do motorista autenticado.",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              },
+              "examples": {
+                "Troca de senha": {
+                  "description": "Troca de senha",
+                  "value": {
+                    "currentPassword": "senhaAtual123",
+                    "newPassword": "novaSenha456",
+                    "confirmPassword": "novaSenha456"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Senha alterada com sucesso"
+          },
+          "400": {
+            "description": "Senhas não conferem",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Passwords do not match"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Senha atual incorreta ou não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Current password is incorrect"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Motorista não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Driver not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/contacts/{id}/set-main": {
+      "patch": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Definir contato principal",
+        "description": "Define um contato como principal, removendo essa marcação dos demais.",
+        "operationId": "setMain",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "UUID do contato a ser definido como principal",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "d3333333-0000-0000-0000-000000000001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contato principal definido com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                },
+                "examples": {
+                  "Contato principal": {
+                    "description": "Contato principal",
+                    "value": {
+                      "id": "d3333333-0000-0000-0000-000000000001",
+                      "name": "Carlos Oliveira",
+                      "whatsapp": "+5511977770001",
+                      "email": "carlos@transbrasil.com.br",
+                      "jobTitle": "Gerente de Operações",
+                      "mainContact": true,
+                      "createdAt": "2025-01-20T09:00:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão ou contato de outra transportadora",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Access denied"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contato não encontrado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Contact not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/carriers/me/password": {
+      "patch": {
+        "tags": [
+          "Carriers"
+        ],
+        "summary": "Alterar senha",
+        "description": "Altera a senha da transportadora autenticada.",
+        "operationId": "changePassword_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              },
+              "examples": {
+                "Troca de senha": {
+                  "description": "Troca de senha",
+                  "value": {
+                    "currentPassword": "senhaAtual123",
+                    "newPassword": "novaSenha456",
+                    "confirmPassword": "novaSenha456"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Senha alterada com sucesso"
+          },
+          "400": {
+            "description": "Senhas não conferem",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Passwords do not match"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Senha atual incorreta ou não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Current password is incorrect"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transportadora não encontrada",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Carrier not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Dados da sessão atual",
+        "description": "Retorna os dados do usuário autenticado com base no token JWT.",
+        "operationId": "getMe_2",
+        "responses": {
+          "200": {
+            "description": "Sessão retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                },
+                "examples": {
+                  "Sessão de empresa": {
+                    "description": "Sessão de empresa",
+                    "value": {
+                      "user": {
+                        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "name": "Transportadora Rápida",
+                        "email": "contato@transportadora.com.br",
+                        "role": "CARRIER",
+                        "accountType": "COMPANY",
+                        "companyId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                        "companyName": "Transportadora Rápida"
+                      }
+                    }
+                  },
+                  "Sessão de motorista": {
+                    "description": "Sessão de motorista",
+                    "value": {
+                      "user": {
+                        "id": "f9e8d7c6-b5a4-3210-fedc-ba9876543210",
+                        "name": "João da Silva",
+                        "cpf": "123.456.789-09",
+                        "role": "DRIVER",
+                        "accountType": "DRIVER"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Não autenticado": {
+                    "description": "Não autenticado",
+                    "value": {
+                      "status": 401,
+                      "error": "Unauthorized",
+                      "message": "Token ausente ou inválido"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/plans": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Listar planos ativos",
+        "description": "Retorna todos os planos ativos disponíveis na plataforma.",
+        "operationId": "listActive",
+        "responses": {
+          "200": {
+            "description": "Lista de planos retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanResponse"
+                  }
+                },
+                "examples": {
+                  "Planos ativos": {
+                    "description": "Planos ativos",
+                    "value": [
+                      {
+                        "id": "a0000000-0000-0000-0000-000000000001",
+                        "name": "Enterprise",
+                        "description": "Plano interno Oaxis",
+                        "monthlyPrice": 0,
+                        "active": true
+                      },
+                      {
+                        "id": "a0000000-0000-0000-0000-000000000002",
+                        "name": "Transportadora",
+                        "description": "Plano padrão para transportadoras",
+                        "monthlyPrice": 99.9,
+                        "active": true
+                      },
+                      {
+                        "id": "a0000000-0000-0000-0000-000000000003",
+                        "name": "Motorista",
+                        "description": "Plano padrão para motoristas",
+                        "monthlyPrice": 0,
+                        "active": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/freights/mine": {
+      "get": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Meus fretes (transportadora)",
+        "description": "Retorna os fretes criados pela transportadora autenticada, independente do status.",
+        "operationId": "listMine",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fretes da transportadora retornados",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Meus fretes": {
+                    "description": "Meus fretes",
+                    "value": {
+                      "content": [
+                        {
+                          "id": "f5555555-0000-0000-0000-000000000001",
+                          "code": "FRT-20250315-A1B2C3D4",
+                          "originState": "SP",
+                          "originCity": "São Paulo",
+                          "destinationState": "RJ",
+                          "destinationCity": "Rio de Janeiro",
+                          "pickupDate": "2025-03-20",
+                          "deliveryDate": "2025-03-21",
+                          "cargoType": "Eletrônicos",
+                          "requiredVehicleType": "TRUCK",
+                          "freightValue": 3500,
+                          "negotiable": false,
+                          "status": "PUBLISHED",
+                          "carrierName": "Trans Brasil",
+                          "responsibleWhatsapp": "+5511999990001",
+                          "publishedAt": "2025-03-15T08:00:00"
+                        }
+                      ],
+                      "totalElements": 8,
+                      "totalPages": 1,
+                      "size": 10,
+                      "number": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/freights/assigned": {
+      "get": {
+        "tags": [
+          "Freights"
+        ],
+        "summary": "Fretes atribuídos (motorista)",
+        "description": "Retorna os fretes nos quais o motorista autenticado está vinculado.",
+        "operationId": "listAssigned",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fretes do motorista retornados",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Fretes atribuídos": {
+                    "description": "Fretes atribuídos",
+                    "value": {
+                      "content": [
+                        {
+                          "id": "f5555555-0000-0000-0000-000000000001",
+                          "code": "FRT-20250315-A1B2C3D4",
+                          "originState": "SP",
+                          "originCity": "São Paulo",
+                          "destinationState": "RJ",
+                          "destinationCity": "Rio de Janeiro",
+                          "pickupDate": "2025-03-20",
+                          "deliveryDate": "2025-03-21",
+                          "cargoType": "Eletrônicos",
+                          "requiredVehicleType": "TRUCK",
+                          "freightValue": 3500,
+                          "negotiable": false,
+                          "status": "PUBLISHED",
+                          "carrierName": "Trans Brasil",
+                          "responsibleWhatsapp": "+5511999990001",
+                          "publishedAt": "2025-03-15T08:00:00"
+                        }
+                      ],
+                      "totalElements": 3,
+                      "totalPages": 1,
+                      "size": 10,
+                      "number": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dashboard/driver": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Dashboard do motorista",
+        "description": "Retorna fretes disponíveis e histórico resumido para o motorista autenticado.",
+        "operationId": "driverDashboard",
+        "responses": {
+          "200": {
+            "description": "Dashboard retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverDashboardResponse"
+                },
+                "examples": {
+                  "Driver dashboard": {
+                    "description": "Driver dashboard",
+                    "value": {
+                      "availableFreights": 37,
+                      "myAssignedFreights": 5,
+                      "recentFreights": [
+                        {
+                          "id": "f5555555-0000-0000-0000-000000000001",
+                          "code": "FRT-20250315-A1B2C3D4",
+                          "originState": "SP",
+                          "originCity": "São Paulo",
+                          "destinationState": "RJ",
+                          "destinationCity": "Rio de Janeiro",
+                          "pickupDate": "2025-03-20",
+                          "deliveryDate": "2025-03-21",
+                          "cargoType": "Eletrônicos",
+                          "requiredVehicleType": "TRUCK",
+                          "freightValue": 3500,
+                          "negotiable": false,
+                          "status": "ACCEPTED",
+                          "carrierName": "Trans Brasil",
+                          "responsibleWhatsapp": "+5511999990001",
+                          "publishedAt": "2025-03-15T08:00:00"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dashboard/carrier": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Dashboard da transportadora",
+        "description": "Retorna estatísticas de fretes da transportadora autenticada.",
+        "operationId": "carrierDashboard",
+        "responses": {
+          "200": {
+            "description": "Dashboard retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrierDashboardResponse"
+                },
+                "examples": {
+                  "Carrier dashboard": {
+                    "description": "Carrier dashboard",
+                    "value": {
+                      "myFreights": 18,
+                      "myActiveFreights": 4,
+                      "myCompletedFreights": 12,
+                      "totalPlatformFreights": 37
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/dashboard/admin": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Dashboard do ADMIN",
+        "description": "Retorna estatísticas gerais da plataforma para o administrador. Acessível apenas pelo papel ADMIN.",
+        "operationId": "adminDashboard",
+        "responses": {
+          "200": {
+            "description": "Dashboard retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardResponse"
+                },
+                "examples": {
+                  "Admin dashboard": {
+                    "description": "Admin dashboard",
+                    "value": {
+                      "totalCarriers": 124,
+                      "totalDrivers": 853,
+                      "totalFreights": 2041,
+                      "activeFreights": 37,
+                      "completedFreights": 1890,
+                      "recentCarriers": [
+                        {
+                          "id": "b1111111-0000-0000-0000-000000000001",
+                          "cnpj": "12.345.678/0001-99",
+                          "legalName": "Trans Brasil Ltda",
+                          "tradeName": "Trans Brasil",
+                          "email": "contato@transbrasil.com.br",
+                          "whatsapp": "+5511999990001",
+                          "isAdmin": false,
+                          "status": "AWAITING_CONFIRMATION",
+                          "planId": null,
+                          "planName": null,
+                          "createdAt": "2025-03-18T10:00:00"
+                        }
+                      ],
+                      "recentDrivers": [
+                        {
+                          "id": "c2222222-0000-0000-0000-000000000001",
+                          "cpf": "123.456.789-00",
+                          "fullName": "João da Silva",
+                          "email": "joao@email.com",
+                          "whatsapp": "+5511988880001",
+                          "status": "PENDING",
+                          "createdAt": "2025-03-18T11:00:00"
+                        }
+                      ],
+                      "recentFreights": [
+                        {
+                          "id": "f5555555-0000-0000-0000-000000000001",
+                          "code": "FRT-20250318-X9Y8Z7W6",
+                          "originState": "SP",
+                          "originCity": "São Paulo",
+                          "destinationState": "MG",
+                          "destinationCity": "Belo Horizonte",
+                          "pickupDate": "2025-03-22",
+                          "deliveryDate": "2025-03-23",
+                          "cargoType": "Alimentos",
+                          "requiredVehicleType": "TRUCK",
+                          "freightValue": 2800,
+                          "negotiable": true,
+                          "status": "PUBLISHED",
+                          "carrierName": "Trans Brasil",
+                          "responsibleWhatsapp": "+5511999990001",
+                          "publishedAt": "2025-03-18T10:30:00"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 401,
+                  "error": "Unauthorized",
+                  "message": "Token ausente ou inválido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão de administrador",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": 403,
+                  "error": "Forbidden",
+                  "message": "Acesso negado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FreightAdditionalContactRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "whatsapp"
+        ]
+      },
+      "FreightRequest": {
+        "type": "object",
+        "properties": {
+          "originState": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 0
+          },
+          "originCity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "destinationState": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 0
+          },
+          "destinationCity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deliveryAddress": {
+            "type": "string"
+          },
+          "pickupDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "pickupTime": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "cargoType": {
+            "type": "string"
+          },
+          "cargoDescription": {
+            "type": "string"
+          },
+          "weightKg": {
+            "type": "number"
+          },
+          "volumeM3": {
+            "type": "number"
+          },
+          "merchandiseValue": {
+            "type": "number"
+          },
+          "cargoNotes": {
+            "type": "string"
+          },
+          "requiredVehicleType": {
+            "type": "string",
+            "enum": [
+              "MECHANICAL_HORSE",
+              "TRUCK",
+              "MEDIUM_TRUCK",
+              "LIGHT_TRUCK",
+              "TRAILER",
+              "DOUBLE_TRAILER",
+              "TRIPLE_TRAILER",
+              "MINIVAN",
+              "VAN"
+            ]
+          },
+          "requiredBodyType": {
+            "type": "string",
+            "enum": [
+              "BOX",
+              "SIDE_CURTAIN",
+              "LOW_RAIL",
+              "BULK",
+              "FLATBED",
+              "TANK",
+              "REFRIGERATED",
+              "DRY_CARGO",
+              "CONTAINER"
+            ]
+          },
+          "requiresTracker": {
+            "type": "boolean"
+          },
+          "requiresVerifiedDriver": {
+            "type": "boolean"
+          },
+          "driverNotes": {
+            "type": "string"
+          },
+          "freightValue": {
+            "type": "number"
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "advance": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "tollIncluded": {
+            "type": "boolean"
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "responsibleName": {
+            "type": "string"
+          },
+          "responsibleWhatsapp": {
+            "type": "string"
+          },
+          "responsibleEmail": {
+            "type": "string"
+          },
+          "responsibleJobTitle": {
+            "type": "string"
+          },
+          "additionalContacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreightAdditionalContactRequest"
+            }
+          }
+        },
+        "required": [
+          "additionalContacts",
+          "destinationCity",
+          "destinationState",
+          "negotiable",
+          "originCity",
+          "originState",
+          "requiresTracker",
+          "requiresVerifiedDriver",
+          "tollIncluded"
+        ]
+      },
+      "FreightAdditionalContactResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "whatsapp"
+        ]
+      },
+      "FreightResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "carrierId": {
+            "type": "string"
+          },
+          "carrierName": {
+            "type": "string"
+          },
+          "originState": {
+            "type": "string"
+          },
+          "originCity": {
+            "type": "string"
+          },
+          "pickupAddress": {
+            "type": "string"
+          },
+          "destinationState": {
+            "type": "string"
+          },
+          "destinationCity": {
+            "type": "string"
+          },
+          "deliveryAddress": {
+            "type": "string"
+          },
+          "pickupDate": {
+            "type": "string"
+          },
+          "pickupTime": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string"
+          },
+          "deliveryTime": {
+            "type": "string"
+          },
+          "cargoType": {
+            "type": "string"
+          },
+          "cargoDescription": {
+            "type": "string"
+          },
+          "weightKg": {
+            "type": "number"
+          },
+          "volumeM3": {
+            "type": "number"
+          },
+          "merchandiseValue": {
+            "type": "number"
+          },
+          "cargoNotes": {
+            "type": "string"
+          },
+          "requiredVehicleType": {
+            "type": "string"
+          },
+          "requiredBodyType": {
+            "type": "string"
+          },
+          "requiresTracker": {
+            "type": "boolean"
+          },
+          "requiresVerifiedDriver": {
+            "type": "boolean"
+          },
+          "driverNotes": {
+            "type": "string"
+          },
+          "freightValue": {
+            "type": "number"
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "advance": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "tollIncluded": {
+            "type": "boolean"
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "responsibleName": {
+            "type": "string"
+          },
+          "responsibleWhatsapp": {
+            "type": "string"
+          },
+          "responsibleEmail": {
+            "type": "string"
+          },
+          "responsibleJobTitle": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "additionalContacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreightAdditionalContactResponse"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "additionalContacts",
+          "carrierId",
+          "carrierName",
+          "code",
+          "destinationCity",
+          "destinationState",
+          "id",
+          "negotiable",
+          "originCity",
+          "originState",
+          "requiresTracker",
+          "requiresVerifiedDriver",
+          "status",
+          "tollIncluded"
+        ]
+      },
+      "DriverUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "fullName"
+        ]
+      },
+      "DriverResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cpf": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cpf",
+          "email",
+          "fullName",
+          "id",
+          "status"
+        ]
+      },
+      "ContactRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "mainContact": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mainContact",
+          "name",
+          "whatsapp"
+        ]
+      },
+      "ContactResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "mainContact": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mainContact",
+          "name",
+          "whatsapp"
+        ]
+      },
+      "CarrierUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "legalName"
+        ]
+      },
+      "CarrierResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "cnpj": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cnpj",
+          "email",
+          "id",
+          "isAdmin",
+          "legalName",
+          "status"
+        ]
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "entityId"
+        ]
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 6
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "confirmPassword",
+          "entityId",
+          "newPassword"
+        ]
+      },
+      "DriverRegisterRequest": {
+        "type": "object",
+        "properties": {
+          "cpf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 6
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "confirmPassword",
+          "cpf",
+          "email",
+          "fullName",
+          "password"
+        ]
+      },
+      "CarrierRegisterRequest": {
+        "type": "object",
+        "properties": {
+          "cnpj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "legalName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 6
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "cnpj",
+          "confirmPassword",
+          "email",
+          "legalName",
+          "password"
+        ]
+      },
+      "DriverLoginRequest": {
+        "type": "object",
+        "properties": {
+          "cpf": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "cpf",
+          "password"
+        ]
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserSessionDto"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "UserSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "cpf": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "accountType": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountType",
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "CompanyLoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1
+          },
+          "document": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "document",
+          "email"
+        ]
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 6
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "confirmPassword",
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "PlanResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "monthlyPrice": {
+            "type": "number"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active",
+          "id",
+          "monthlyPrice",
+          "name"
+        ]
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DriverDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "availableFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "myAssignedFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recentFreights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreightSummaryResponse"
+            }
+          }
+        },
+        "required": [
+          "availableFreights",
+          "myAssignedFreights",
+          "recentFreights"
+        ]
+      },
+      "FreightSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "originState": {
+            "type": "string"
+          },
+          "originCity": {
+            "type": "string"
+          },
+          "destinationState": {
+            "type": "string"
+          },
+          "destinationCity": {
+            "type": "string"
+          },
+          "pickupDate": {
+            "type": "string"
+          },
+          "deliveryDate": {
+            "type": "string"
+          },
+          "cargoType": {
+            "type": "string"
+          },
+          "requiredVehicleType": {
+            "type": "string"
+          },
+          "freightValue": {
+            "type": "number"
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "carrierName": {
+            "type": "string"
+          },
+          "responsibleWhatsapp": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "carrierName",
+          "code",
+          "destinationCity",
+          "destinationState",
+          "id",
+          "negotiable",
+          "originCity",
+          "originState",
+          "status"
+        ]
+      },
+      "CarrierDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "myFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "myActiveFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "myCompletedFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPlatformFreights": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "myActiveFreights",
+          "myCompletedFreights",
+          "myFreights",
+          "totalPlatformFreights"
+        ]
+      },
+      "AdminDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "totalCarriers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalDrivers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "activeFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completedFreights": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recentCarriers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarrierResponse"
+            }
+          },
+          "recentDrivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverResponse"
+            }
+          },
+          "recentFreights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreightSummaryResponse"
+            }
+          }
+        },
+        "required": [
+          "activeFreights",
+          "completedFreights",
+          "recentCarriers",
+          "recentDrivers",
+          "recentFreights",
+          "totalCarriers",
+          "totalDrivers",
+          "totalFreights"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "description": "Autenticação via cookie HTTP-only (access_token)",
+        "name": "access_token",
+        "in": "cookie"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "description": "Informe o token JWT no campo abaixo (sem o prefixo 'Bearer ')",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

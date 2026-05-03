@@ -1,0 +1,101 @@
+<section class="layout-wrapper">
+    <aside class="sidebar" (mouseleave)="closeGroupMenu()">
+        <header class="sidebar-brand">
+            <mat-icon class="brand-icon">local_shipping</mat-icon>
+        </header>
+
+        <nav class="sidebar-nav" aria-label="Menu principal">
+            @for (group of visibleGroups(); track group.label) {
+                <section
+                    class="nav-group"
+                    routerLinkActive="has-active"
+                    [class.open]="isGroupOpen(group.label)"
+                    (mouseenter)="openGroupMenu(group.label)"
+                    (focusin)="openGroupMenu(group.label)"
+                >
+                    @if (group.route && !group.children?.length) {
+                        <a
+                            [routerLink]="group.route"
+                            routerLinkActive="active"
+                            class="nav-icon-btn"
+                            [attr.aria-label]="group.label"
+                            [title]="group.label"
+                            (click)="closeGroupMenu()"
+                        >
+                            <mat-icon>{{ group.icon }}</mat-icon>
+                        </a>
+                    } @else {
+                        <button
+                            type="button"
+                            class="nav-icon-btn"
+                            [attr.aria-expanded]="isGroupOpen(group.label)"
+                            [attr.aria-label]="group.label"
+                            [title]="group.label"
+                            (click)="openGroupMenu(group.label)"
+                        >
+                            <mat-icon>{{ group.icon }}</mat-icon>
+                        </button>
+                    }
+
+                    <aside class="flyout" [attr.aria-label]="group.label">
+                        <strong class="flyout-header">{{ group.label }}</strong>
+
+                        @if (group.children?.length) {
+                            @for (child of group.children; track child.label) {
+                                <a
+                                    [routerLink]="child.route"
+                                    [queryParams]="child.queryParams"
+                                    routerLinkActive="flyout-item-active"
+                                    class="flyout-item"
+                                    (click)="closeGroupMenu()"
+                                >
+                                    {{ child.label }}
+                                </a>
+                            }
+                        } @else if (group.route) {
+                            <a
+                                [routerLink]="group.route"
+                                routerLinkActive="flyout-item-active"
+                                class="flyout-item"
+                                (click)="closeGroupMenu()"
+                            >
+                                {{ group.label }}
+                            </a>
+                        }
+                    </aside>
+                </section>
+            }
+        </nav>
+    </aside>
+
+    <section class="main-wrapper">
+        <header class="topbar">
+            <span class="topbar-left"></span>
+
+            <span class="topbar-right">
+                @if (authService.currentUser(); as user) {
+                    <span class="user-chip">
+                        <span class="user-avatar">{{ getInitial(user.name) }}</span>
+                        <span class="user-info">
+                            <span class="user-name">{{ user.name }}</span>
+                            <span class="user-role">{{ getRoleLabel(user.role) }}</span>
+                        </span>
+                    </span>
+                }
+                <button
+                    class="topbar-logout-btn"
+                    type="button"
+                    (click)="logout()"
+                    aria-label="Sair"
+                    title="Sair"
+                >
+                    <mat-icon>logout</mat-icon>
+                </button>
+            </span>
+        </header>
+
+        <main class="content-area">
+            <router-outlet />
+        </main>
+    </section>
+</section>

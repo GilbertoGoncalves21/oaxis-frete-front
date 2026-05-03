@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.auth-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px 16px;
+  background:
+    radial-gradient(140% 100% at 0% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(135deg, #dcefff 0%, #b9dcff 48%, #8dc1ff 100%);
+}

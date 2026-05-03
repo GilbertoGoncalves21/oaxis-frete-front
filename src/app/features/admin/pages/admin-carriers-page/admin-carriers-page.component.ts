@@ -1,0 +1,70 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormsModule } from '@angular/forms';
+import { AdminService } from '../../services/admin.service';
+import { CarrierResponse, CARRIER_STATUS_LABELS, CarrierStatus } from '../../models/carrier-admin.model';
+import { SwalUtils } from 'src/app/shared/utils';
+
+@Component({
+  selector: 'app-admin-carriers-page',
+  imports: [
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatSelectModule,
+    MatFormFieldModule,
+  ],
+  templateUrl: './admin-carriers-page.component.html',
+  styleUrl: './admin-carriers-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdminCarriersPageComponent implements OnInit {
+  private readonly adminService = inject(AdminService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly carriers = signal<CarrierResponse[]>([]);
+  readonly totalElements = signal(0);
+  readonly loading = signal(true);
+  readonly pageSize = signal(20);
+  readonly pageIndex = signal(0);
+
+  readonly statusLabels = CARRIER_STATUS_LABELS;
+  readonly allStatuses = Object.keys(CARRIER_STATUS_LABELS) as CarrierStatus[];
+
+  ngOnInit(): void { this.load(); }
+
+  load(): void {
+    this.loading.set(true);
+    this.cdr.markForCheck();
+    this.adminService.listCarriers(this.pageIndex(), this.pageSize()).subscribe({
+      next: res => { this.carriers.set(res.content); this.totalElements.set(res.totalElements); this.loading.set(false); this.cdr.markForCheck(); },
+      error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+    });
+  }
+
+  onPage(e: PageEvent): void { this.pageIndex.set(e.pageIndex); this.pageSize.set(e.pageSize); this.cdr.markForCheck(); this.load(); }
+
+  changeStatus(c: CarrierResponse, status: CarrierStatus): void {
+    this.adminService.updateCarrierStatus(c.id, status).subscribe({
+      next: () => { SwalUtils.showSuccessMessage('Status atualizado!'); this.cdr.markForCheck(); this.load(); },
+      error: (err) => { SwalUtils.showErrorMessage(err.error?.message ?? 'Erro ao atualizar.'); this.cdr.markForCheck(); },
+    });
+  }
+
+  statusClass(s: CarrierStatus): string {
+    const map: Record<CarrierStatus, string> = {
+      ACTIVE: 'badge-active', INACTIVE: 'badge-inactive',
+      AWAITING_CONFIRMATION: 'badge-pending', SUSPENDED: 'badge-suspended',
+    };
+    return map[s] ?? '';
+  }
+
+  trackById(_: number, c: CarrierResponse): string { return c.id; }
+}
