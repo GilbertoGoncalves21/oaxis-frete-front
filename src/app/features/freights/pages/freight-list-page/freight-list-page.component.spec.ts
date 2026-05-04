@@ -103,28 +103,36 @@ describe('FreightListPageComponent', () => {
         vi.restoreAllMocks();
     });
 
-    it('should load pending freights for CARRIER on all scope', () => {
+    const flushAsync = async (): Promise<void> => {
+        for (let i = 0; i < 5; i += 1) {
+            await Promise.resolve();
+        }
+    };
+
+    it('should load pending freights for CARRIER on all scope', async () => {
         routeMap$.next(convertToParamMap({ scope: 'all' }));
 
         const fixture = TestBed.createComponent(FreightListPageComponent);
         fixture.detectChanges();
+        await flushAsync();
 
         expect(lastListCall).toBe('published');
         expect(fixture.componentInstance.freights()).toHaveLength(1);
         expect(fixture.componentInstance.loading()).toBe(false);
     });
 
-    it('should load mine scope when role is CARRIER', () => {
+    it('should load mine scope when role is CARRIER', async () => {
         routeMap$.next(convertToParamMap({ scope: 'mine' }));
 
         const fixture = TestBed.createComponent(FreightListPageComponent);
         fixture.detectChanges();
+        await flushAsync();
 
         expect(lastListCall).toBe('mine');
         expect(fixture.componentInstance.scope()).toBe('mine');
     });
 
-    it('should fallback to all when mine scope is requested by DRIVER', () => {
+    it('should fallback to all when mine scope is requested by DRIVER', async () => {
         currentUser = {
             id: 'driver-1',
             name: 'Driver User',
@@ -135,6 +143,7 @@ describe('FreightListPageComponent', () => {
 
         const fixture = TestBed.createComponent(FreightListPageComponent);
         fixture.detectChanges();
+        await flushAsync();
 
         expect(lastListCall).toBe('published');
         expect(fixture.componentInstance.scope()).toBe('all');

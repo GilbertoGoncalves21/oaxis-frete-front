@@ -48,14 +48,27 @@ describe('LoginPageComponent', () => {
         vi.restoreAllMocks();
     });
 
-    it('should switch tab and stop loading state', () => {
+    it('should select driver profile and stop loading state', () => {
         const fixture = TestBed.createComponent(LoginPageComponent);
         const component = fixture.componentInstance;
 
-        component.onTabChange(1);
+        component.selectProfile('DRIVER');
 
-        expect(component.selectedTab()).toBe(1);
+        expect(component.profile).toBe('DRIVER');
+        expect(component.isDriverSelected).toBe(true);
         expect(component.loading).toBe(false);
+    });
+
+    it('should reset selection when going back', () => {
+        const fixture = TestBed.createComponent(LoginPageComponent);
+        const component = fixture.componentInstance;
+
+        component.selectProfile('CARRIER');
+        component.backToSelection();
+
+        expect(component.profile).toBeNull();
+        expect(component.showPassword()).toBe(false);
+        expect(component.showDriverPassword()).toBe(false);
     });
 
     it('should toggle password visibility for both forms', () => {
