@@ -32,9 +32,20 @@ export class AdminDriversPageComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.cdr.markForCheck();
+    SwalUtils.showLoading(true);
     this.adminService.listDrivers(this.pageIndex(), this.pageSize()).subscribe({
-      next: res => { this.drivers.set(res.content); this.totalElements.set(res.totalElements); this.loading.set(false); this.cdr.markForCheck(); },
-      error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+      next: res => {
+        this.drivers.set(res.content);
+        this.totalElements.set(res.totalElements);
+        this.loading.set(false);
+        SwalUtils.showLoading(false);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.loading.set(false);
+        SwalUtils.showLoading(false);
+        this.cdr.markForCheck();
+      },
     });
   }
 
@@ -43,6 +54,7 @@ export class AdminDriversPageComponent implements OnInit {
   approve(d: DriverResponse): void {
     SwalUtils.showConfirmationDialog('Aprovar Motorista', `Aprovar ${d.fullName}?`).then(ok => {
       if (!ok) { this.cdr.markForCheck(); return; }
+      SwalUtils.showLoading(true);
       this.adminService.approveDriver(d.id).subscribe({
         next: () => { SwalUtils.showSuccessMessage('Motorista aprovado!'); this.cdr.markForCheck(); this.load(); },
         error: (err) => { SwalUtils.showErrorMessage(err.error?.message ?? 'Erro.'); this.cdr.markForCheck(); },
@@ -53,6 +65,7 @@ export class AdminDriversPageComponent implements OnInit {
   reject(d: DriverResponse): void {
     SwalUtils.showConfirmationDialog('Rejeitar Motorista', `Rejeitar ${d.fullName}?`).then(ok => {
       if (!ok) { this.cdr.markForCheck(); return; }
+      SwalUtils.showLoading(true);
       this.adminService.rejectDriver(d.id).subscribe({
         next: () => { SwalUtils.showSuccessMessage('Motorista rejeitado.'); this.cdr.markForCheck(); this.load(); },
         error: (err) => { SwalUtils.showErrorMessage(err.error?.message ?? 'Erro.'); this.cdr.markForCheck(); },
@@ -63,6 +76,7 @@ export class AdminDriversPageComponent implements OnInit {
   suspend(d: DriverResponse): void {
     SwalUtils.showConfirmationDialog('Suspender Motorista', `Suspender ${d.fullName}?`).then(ok => {
       if (!ok) { this.cdr.markForCheck(); return; }
+      SwalUtils.showLoading(true);
       this.adminService.updateDriverStatus(d.id, 'SUSPENDED').subscribe({
         next: () => { SwalUtils.showSuccessMessage('Motorista suspenso.'); this.cdr.markForCheck(); this.load(); },
         error: (err) => { SwalUtils.showErrorMessage(err.error?.message ?? 'Erro.'); this.cdr.markForCheck(); },

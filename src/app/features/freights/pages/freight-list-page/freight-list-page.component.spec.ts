@@ -32,6 +32,8 @@ describe('FreightListPageComponent', () => {
                 status: 'PUBLISHED',
                 carrierName: 'Oaxis',
                 requiredVehicleType: 'TRUCK',
+                requiredBodyType: 'BOX',
+                requiresTracker: true,
                 currentDriverAssigned: false,
             },
         ],
@@ -144,14 +146,21 @@ describe('FreightListPageComponent', () => {
 
         component.toggleVehicleType('TRUCK');
         expect(component.isVehicleTypeSelected('TRUCK')).toBe(true);
+        component.toggleBodyType('BOX');
+        expect(component.isBodyTypeSelected('BOX')).toBe(true);
 
         component.setOriginFilter({ target: { value: 'Curitiba' } } as never);
         component.setDestinationFilter({ target: { value: 'Sao Paulo' } } as never);
+        component.setRegionFilter({ target: { value: 'SOUTH' } } as never);
+        component.setTrackerFilter({ target: { value: 'YES' } } as never);
         component.clearFilters();
 
         expect(component.selectedVehicleTypes()).toEqual([]);
+        expect(component.selectedBodyTypes()).toEqual([]);
         expect(component.originFilter()).toBe('');
         expect(component.destinationFilter()).toBe('');
+        expect(component.selectedRegion()).toBe('');
+        expect(component.selectedTracker()).toBe('');
     });
 
     it('should search city options with debounce', () => {

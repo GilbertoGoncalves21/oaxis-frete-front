@@ -1,0 +1,53 @@
+<h2 mat-dialog-title class="dialog-title">
+    <mat-icon>support_agent</mat-icon>
+    Nova solicitação
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-dialog-content class="dialog-body">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tipo</mat-label>
+            <mat-select formControlName="category">
+                @for (option of categoryOptions; track option) {
+                    <mat-option [value]="option">
+                        <mat-icon class="option-icon">{{ categoryIcons[option] }}</mat-icon>
+                        {{ categoryLabels[option] }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Assunto</mat-label>
+            <input matInput formControlName="subject" maxlength="140" required />
+            @if (form.controls.subject.hasError('required') && form.controls.subject.touched) {
+                <mat-error>Informe um assunto.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mensagem</mat-label>
+            <textarea
+                matInput
+                formControlName="message"
+                rows="6"
+                maxlength="5000"
+                placeholder="Descreva detalhadamente sua solicitação..."
+                required
+            ></textarea>
+            @if (form.controls.message.hasError('required') && form.controls.message.touched) {
+                <mat-error>Informe a mensagem.</mat-error>
+            }
+        </mat-form-field>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="dialog-actions">
+        <button mat-stroked-button type="button" (click)="cancel()" [disabled]="saving">
+            Cancelar
+        </button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving">
+            <mat-icon>send</mat-icon>
+            <span>{{ saving ? 'Enviando...' : 'Enviar' }}</span>
+        </button>
+    </mat-dialog-actions>
+</form>

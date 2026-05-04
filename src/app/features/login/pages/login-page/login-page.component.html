@@ -1,129 +1,162 @@
 <div class="login-wrapper">
-  <div class="login-card">
-    <div class="login-brand">
-      <h1 class="brand-title">Oaxis Frete</h1>
-      <p class="login-title">Acesse sua conta</p>
-    </div>
+    <div class="login-card">
 
-    <mat-tab-group
-      [selectedIndex]="selectedTab()"
-      (selectedIndexChange)="onTabChange($event)"
-      animationDuration="200ms"
-      class="login-tabs"
-    >
+        @if (profile === null) {
+            <div class="login-brand">
+                <h1 class="brand-title">Oaxis Frete</h1>
+                <p class="login-title">Quem é você?</p>
+                <p class="login-helper">Selecione seu perfil para continuar</p>
+            </div>
 
-      <mat-tab label="Transportadora">
-        <form [formGroup]="companyForm" (ngSubmit)="loginCompany()" class="login-form" novalidate>
+            <div class="profile-grid">
+                <button
+                    type="button"
+                    class="profile-card"
+                    (click)="selectProfile('CARRIER')"
+                >
+                    <span class="profile-icon profile-icon-carrier">
+                        <mat-icon>local_shipping</mat-icon>
+                    </span>
+                    <span class="profile-label">Transportadora</span>
+                    <span class="profile-helper">Cadastro e gestão de fretes</span>
+                </button>
 
-          <mat-form-field appearance="outline" class="field-full">
-            <mat-label>E-mail</mat-label>
-            <mat-icon matPrefix>email</mat-icon>
-            <input
-              matInput
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-              placeholder="Usuario *"
+                <button
+                    type="button"
+                    class="profile-card"
+                    (click)="selectProfile('DRIVER')"
+                >
+                    <span class="profile-icon profile-icon-driver">
+                        <mat-icon>person</mat-icon>
+                    </span>
+                    <span class="profile-label">Motorista</span>
+                    <span class="profile-helper">Procure fretes próximos</span>
+                </button>
+            </div>
+
+            <p class="login-footer">Desenvolvido por&nbsp;&nbsp;&nbsp;<a class="logo" href="https://www.oaxis.com.br" target="_blank"><img src="https://tms.oaxis.com.br/assets/logo/logo.png" alt="Oaxis" width="50"></a></p>
+        } @else {
+            <button
+                type="button"
+                class="btn-back"
+                (click)="backToSelection()"
+                [disabled]="loading"
             >
-            @if (companyForm.controls.email.touched) {
-              @if (companyForm.controls.email.errors?.['required']) {
-                <mat-error>E-mail obrigatório</mat-error>
-              } @else if (companyForm.controls.email.errors?.['email']) {
-                <mat-error>E-mail inválido</mat-error>
-              }
-            }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="field-full">
-            <mat-label>Senha</mat-label>
-            <mat-icon matPrefix>lock</mat-icon>
-            <input
-              matInput
-              [type]="showPassword() ? 'text' : 'password'"
-              formControlName="password"
-              autocomplete="current-password"
-              placeholder="Senha *"
-            >
-            <button mat-icon-button matSuffix type="button" (click)="togglePassword()">
-              <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                <mat-icon>arrow_back</mat-icon>
+                <span>Trocar perfil</span>
             </button>
-            @if (companyForm.controls.password.touched && companyForm.controls.password.errors?.['required']) {
-              <mat-error>Senha obrigatória</mat-error>
+
+            <div class="login-brand">
+                <h1 class="brand-title">Oaxis Frete</h1>
+                <p class="login-title">{{ profileTitle }}</p>
+            </div>
+
+            @if (isCarrierSelected) {
+                <form [formGroup]="companyForm" (ngSubmit)="loginCompany()" class="login-form" novalidate>
+
+                    <mat-form-field appearance="outline" class="field-full">
+                        <mat-label>E-mail</mat-label>
+                        <mat-icon matPrefix>email</mat-icon>
+                        <input
+                            matInput
+                            type="email"
+                            formControlName="email"
+                            autocomplete="email"
+                            placeholder="Usuario *"
+                        >
+                        @if (companyForm.controls.email.touched) {
+                            @if (companyForm.controls.email.errors?.['required']) {
+                                <mat-error>E-mail obrigatório</mat-error>
+                            } @else if (companyForm.controls.email.errors?.['email']) {
+                                <mat-error>E-mail inválido</mat-error>
+                            }
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field-full">
+                        <mat-label>Senha</mat-label>
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <input
+                            matInput
+                            [type]="showPassword() ? 'text' : 'password'"
+                            formControlName="password"
+                            autocomplete="current-password"
+                            placeholder="Senha *"
+                        >
+                        <button mat-icon-button matSuffix type="button" (click)="togglePassword()">
+                            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        @if (companyForm.controls.password.touched && companyForm.controls.password.errors?.['required']) {
+                            <mat-error>Senha obrigatória</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        class="btn-login"
+                        [disabled]="loading"
+                    >
+                        Entrar
+                    </button>
+
+                </form>
+            } @else if (isDriverSelected) {
+                <form [formGroup]="driverForm" (ngSubmit)="loginDriver()" class="login-form" novalidate>
+
+                    <mat-form-field appearance="outline" class="field-full">
+                        <mat-label>CPF</mat-label>
+                        <mat-icon matPrefix>badge</mat-icon>
+                        <input
+                            matInput
+                            formControlName="cpf"
+                            mask="000.000.000-00"
+                            placeholder="000.000.000-00"
+                        >
+                        @if (driverForm.controls.cpf.touched && driverForm.controls.cpf.errors?.['required']) {
+                            <mat-error>CPF obrigatório</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field-full">
+                        <mat-label>Senha</mat-label>
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <input
+                            matInput
+                            [type]="showDriverPassword() ? 'text' : 'password'"
+                            formControlName="password"
+                            autocomplete="current-password"
+                            placeholder="Senha *"
+                        >
+                        <button mat-icon-button matSuffix type="button" (click)="toggleDriverPassword()">
+                            <mat-icon>{{ showDriverPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                        @if (driverForm.controls.password.touched && driverForm.controls.password.errors?.['required']) {
+                            <mat-error>Senha obrigatória</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        class="btn-login"
+                        [disabled]="loading"
+                    >
+                        Entrar
+                    </button>
+
+                </form>
             }
-          </mat-form-field>
 
-          <button
-            mat-flat-button
-            type="submit"
-            class="btn-login"
-            [disabled]="loading"
-          >
-            Entrar
-          </button>
+            <div class="login-links">
+                <a class="btn-create" [routerLink]="registerRoute">
+                    Criar conta
+                </a>
+                <a routerLink="/login/esqueci-senha" class="link-forgot">Esqueci minha senha</a>
+            </div>
 
-        </form>
-      </mat-tab>
+            <p class="login-footer">Desenvolvido por&nbsp;&nbsp;&nbsp;<a class="logo" href="https://www.oaxis.com.br" target="_blank"><img src="https://tms.oaxis.com.br/assets/logo/logo.png" alt="Oaxis" width="50"></a></p>
+        }
 
-      <mat-tab label="Motorista">
-        <form [formGroup]="driverForm" (ngSubmit)="loginDriver()" class="login-form" novalidate>
-
-          <mat-form-field appearance="outline" class="field-full">
-            <mat-label>CPF</mat-label>
-            <mat-icon matPrefix>badge</mat-icon>
-            <input
-              matInput
-              formControlName="cpf"
-              mask="000.000.000-00"
-              placeholder="000.000.000-00"
-            >
-            @if (driverForm.controls.cpf.touched && driverForm.controls.cpf.errors?.['required']) {
-              <mat-error>CPF obrigatório</mat-error>
-            }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="field-full">
-            <mat-label>Senha</mat-label>
-            <mat-icon matPrefix>lock</mat-icon>
-            <input
-              matInput
-              [type]="showDriverPassword() ? 'text' : 'password'"
-              formControlName="password"
-              autocomplete="current-password"
-              placeholder="Senha *"
-            >
-            <button mat-icon-button matSuffix type="button" (click)="toggleDriverPassword()">
-              <mat-icon>{{ showDriverPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-            </button>
-            @if (driverForm.controls.password.touched && driverForm.controls.password.errors?.['required']) {
-              <mat-error>Senha obrigatória</mat-error>
-            }
-          </mat-form-field>
-
-          <button
-            mat-flat-button
-            type="submit"
-            class="btn-login"
-            [disabled]="loading"
-          >
-            Entrar
-          </button>
-
-        </form>
-      </mat-tab>
-
-    </mat-tab-group>
-
-    <div class="login-links">
-      <a
-        class="btn-create"
-        [routerLink]="selectedTab() === 0 ? '/login/cadastro/transportadora' : '/login/cadastro/motorista'"
-      >
-        Criar conta
-      </a>
-      <a routerLink="/login/esqueci-senha" class="link-forgot">Esqueci minha senha</a>
     </div>
-
-    <p class="login-footer">Desenvolvido por&nbsp;&nbsp;&nbsp;<a class="logo" href="https://www.oaxis.com.br" target="_blank"><img src="https://tms.oaxis.com.br/assets/logo/logo.png" alt="Oaxis" width="50"></a></p>
-
-  </div>
 </div>

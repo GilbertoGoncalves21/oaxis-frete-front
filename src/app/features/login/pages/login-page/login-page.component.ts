@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal }
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,12 +11,12 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { EMPTY, SwalUtils } from 'src/app/shared/utils';
 
 type BackendErrorBody = Record<string, unknown>;
+type LoginProfile = 'CARRIER' | 'DRIVER';
 
 @Component({
     selector: 'app-login-page',
     imports: [
         ReactiveFormsModule,
-        MatTabsModule,
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
@@ -36,12 +35,37 @@ export class LoginPageComponent {
     private readonly fb = inject(FormBuilder);
 
     private readonly _loading = signal(false);
-    readonly selectedTab = signal(0);
+    private readonly _profile = signal<LoginProfile | null>(null);
+
     readonly showPassword = signal(false);
     readonly showDriverPassword = signal(false);
 
     get loading(): boolean {
         return this._loading();
+    }
+
+    get profile(): LoginProfile | null {
+        return this._profile();
+    }
+
+    get isCarrierSelected(): boolean {
+        return this._profile() === 'CARRIER';
+    }
+
+    get isDriverSelected(): boolean {
+        return this._profile() === 'DRIVER';
+    }
+
+    get registerRoute(): string {
+        return this._profile() === 'DRIVER'
+            ? '/login/cadastro/motorista'
+            : '/login/cadastro/transportadora';
+    }
+
+    get profileTitle(): string {
+        if (this._profile() === 'CARRIER') return 'Acesse como Transportadora';
+        if (this._profile() === 'DRIVER') return 'Acesse como Motorista';
+        return 'Acesse sua conta';
     }
 
     readonly companyForm = this.fb.nonNullable.group({
@@ -54,9 +78,19 @@ export class LoginPageComponent {
         password: [EMPTY, [Validators.required, Validators.minLength(4)]],
     });
 
-    onTabChange(index: number): void {
-        this.selectedTab.set(index);
+    selectProfile(profile: LoginProfile): void {
+        this._profile.set(profile);
         this._loading.set(false);
+        this.cdr.markForCheck();
+    }
+
+    backToSelection(): void {
+        this._profile.set(null);
+        this._loading.set(false);
+        this.companyForm.reset();
+        this.driverForm.reset();
+        this.showPassword.set(false);
+        this.showDriverPassword.set(false);
         this.cdr.markForCheck();
     }
 

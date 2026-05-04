@@ -1,0 +1,269 @@
+.complaint-card {
+    display: grid;
+    grid-template-columns: 4px minmax(0, 1fr);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: box-shadow 0.15s ease;
+
+    &:hover {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+}
+
+.card-accent {
+    background: #94a3b8;
+}
+
+.complaint-card.category-complaint .card-accent {
+    background: #dc2626;
+}
+.complaint-card.category-suggestion .card-accent {
+    background: #f59e0b;
+}
+.complaint-card.category-question .card-accent {
+    background: #3b82f6;
+}
+.complaint-card.category-bug_report .card-accent {
+    background: #7c3aed;
+}
+
+.complaint-card.status-answered {
+    background: #f8faf9;
+}
+
+.card-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.card-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    width: fit-content;
+
+    mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.category-badge-complaint {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.category-badge-suggestion {
+    background: #fef3c7;
+    color: #b45309;
+}
+.category-badge-question {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+.category-badge-bug_report {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.card-title {
+    color: #111827;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.meta-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.meta-name {
+    font-weight: 600;
+    color: #374151;
+}
+
+.meta-divider {
+    color: #cbd5e1;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    mat-icon {
+        font-size: 12px;
+        width: 12px;
+        height: 12px;
+    }
+}
+
+.badge-open {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.badge-answered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.requester-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+
+    > mat-icon {
+        color: #2563eb;
+        flex-shrink: 0;
+    }
+}
+
+.requester-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+
+    strong {
+        color: #111827;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    span {
+        color: #6b7280;
+        font-size: 12px;
+    }
+}
+
+.card-message {
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.admin-response {
+    padding: 12px 14px;
+    background: #f0fdf4;
+    border-left: 3px solid #16a34a;
+    border-radius: 0 8px 8px 0;
+
+    p {
+        color: #14532d;
+        font-size: 14px;
+        line-height: 1.55;
+        margin: 8px 0;
+        white-space: pre-wrap;
+    }
+}
+
+.admin-response-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #14532d;
+    font-size: 13px;
+    font-weight: 600;
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.admin-response-author {
+    color: #4d7c0f;
+    font-weight: 500;
+}
+
+.admin-response-time {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.reply-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    button {
+        align-self: flex-end;
+    }
+}
+
+.full-width {
+    width: 100%;
+}
+
+@media (max-width: 720px) {
+    .card-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-badge {
+        align-self: flex-start;
+    }
+}

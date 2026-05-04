@@ -1,0 +1,96 @@
+<article [class]="cardClass">
+    <section class="card-accent" aria-hidden="true"></section>
+
+    <section class="card-body">
+        <header class="card-header">
+            <section class="card-title-block">
+                <span [class]="categoryBadgeClass">
+                    <mat-icon>{{ categoryIcons[categoryKey] }}</mat-icon>
+                    {{ categoryLabels[categoryKey] }}
+                </span>
+                <h2 class="card-title">{{ complaint().subject }}</h2>
+                <section class="card-meta">
+                    @if (complaint().createdAt) {
+                        <span class="meta-time">
+                            <mat-icon>schedule</mat-icon>
+                            Aberta {{ complaint().createdAt | timeAgo }}
+                        </span>
+                    }
+                    @if (isAdminView()) {
+                        <span class="meta-divider">·</span>
+                        <span>{{ requesterTypeLabels[complaint().requesterType] }}</span>
+                        <span class="meta-divider">·</span>
+                        <span class="meta-name">{{ complaint().requesterName }}</span>
+                    }
+                </section>
+            </section>
+
+            <span class="status-badge" [class]="statusBadgeClass">
+                @if (complaint().status === 'OPEN') {
+                    <mat-icon>fiber_manual_record</mat-icon>
+                } @else {
+                    <mat-icon>check_circle</mat-icon>
+                }
+                {{ statusLabels[complaint().status] }}
+            </span>
+        </header>
+
+        @if (isAdminView()) {
+            <section class="requester-strip">
+                <mat-icon>account_circle</mat-icon>
+                <section class="requester-info">
+                    <strong>{{ complaint().requesterName }}</strong>
+                    <span>{{ complaint().requesterDocument ?? 'Documento não informado' }}</span>
+                    @if (complaint().requesterEmail) {
+                        <span>{{ complaint().requesterEmail }}</span>
+                    }
+                </section>
+            </section>
+        }
+
+        <p class="card-message">{{ complaint().message }}</p>
+
+        @if (complaint().adminResponse) {
+            <section class="admin-response">
+                <header class="admin-response-header">
+                    <mat-icon>verified</mat-icon>
+                    <strong>Resposta do suporte</strong>
+                    @if (complaint().answeredByName) {
+                        <span class="admin-response-author">· {{ complaint().answeredByName }}</span>
+                    }
+                </header>
+                <p>{{ complaint().adminResponse }}</p>
+                @if (complaint().answeredAt) {
+                    <span class="admin-response-time">
+                        Respondida em {{ complaint().answeredAt | date: 'dd/MM/yyyy HH:mm' }}
+                    </span>
+                }
+            </section>
+        }
+
+        @if (canReply()) {
+            <section class="reply-area">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Resposta do suporte</mat-label>
+                    <textarea
+                        matInput
+                        rows="4"
+                        maxlength="5000"
+                        (input)="handleReplyInput($event)"
+                        placeholder="Escreva uma resposta clara e objetiva..."
+                    ></textarea>
+                </mat-form-field>
+                <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="sendReply()"
+                    [disabled]="replying()"
+                >
+                    <mat-icon>reply</mat-icon>
+                    <span>{{ replying() ? 'Enviando...' : 'Responder' }}</span>
+                </button>
+            </section>
+        }
+    </section>
+</article>

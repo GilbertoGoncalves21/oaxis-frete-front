@@ -43,15 +43,27 @@ export class AdminCarriersPageComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.cdr.markForCheck();
+    SwalUtils.showLoading(true);
     this.adminService.listCarriers(this.pageIndex(), this.pageSize()).subscribe({
-      next: res => { this.carriers.set(res.content); this.totalElements.set(res.totalElements); this.loading.set(false); this.cdr.markForCheck(); },
-      error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+      next: res => {
+        this.carriers.set(res.content);
+        this.totalElements.set(res.totalElements);
+        this.loading.set(false);
+        SwalUtils.showLoading(false);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.loading.set(false);
+        SwalUtils.showLoading(false);
+        this.cdr.markForCheck();
+      },
     });
   }
 
   onPage(e: PageEvent): void { this.pageIndex.set(e.pageIndex); this.pageSize.set(e.pageSize); this.cdr.markForCheck(); this.load(); }
 
   changeStatus(c: CarrierResponse, status: CarrierStatus): void {
+    SwalUtils.showLoading(true);
     this.adminService.updateCarrierStatus(c.id, status).subscribe({
       next: () => { SwalUtils.showSuccessMessage('Status atualizado!'); this.cdr.markForCheck(); this.load(); },
       error: (err) => { SwalUtils.showErrorMessage(err.error?.message ?? 'Erro ao atualizar.'); this.cdr.markForCheck(); },

@@ -1,0 +1,42 @@
+.dialog-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #1f2937;
+
+    mat-icon {
+        color: #2563eb;
+    }
+}
+
+.dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 480px;
+    padding-top: 12px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.option-icon {
+    margin-right: 8px;
+    vertical-align: middle;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.dialog-actions {
+    padding: 8px 0 0;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .dialog-body {
+        min-width: 0;
+    }
+}

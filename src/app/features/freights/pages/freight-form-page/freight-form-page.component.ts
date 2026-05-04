@@ -21,6 +21,8 @@ import { FreightService } from '../../services/freight.service';
 import {
     BODY_TYPE_LABELS,
     BodyType,
+    FREIGHT_BODY_TYPE_OPTIONS,
+    FREIGHT_VEHICLE_TYPE_OPTIONS,
     FreightRequest,
     FreightResponse,
     VEHICLE_TYPE_LABELS,
@@ -75,8 +77,12 @@ export class FreightFormPageComponent implements OnInit {
     readonly saving = signal(false);
     readonly selectedContactIds = signal<ReadonlySet<string>>(new Set<string>());
 
-    readonly vehicleTypes = Object.entries(VEHICLE_TYPE_LABELS) as [VehicleType, string][];
-    readonly bodyTypes = Object.entries(BODY_TYPE_LABELS) as [BodyType, string][];
+    readonly vehicleTypes = FREIGHT_VEHICLE_TYPE_OPTIONS.map(
+        (vehicleType): [VehicleType, string] => [vehicleType, VEHICLE_TYPE_LABELS[vehicleType]],
+    );
+    readonly bodyTypes = FREIGHT_BODY_TYPE_OPTIONS.map(
+        (bodyType): [BodyType, string] => [bodyType, BODY_TYPE_LABELS[bodyType]],
+    );
 
     readonly form = this.fb.nonNullable.group({
         originLocation: [EMPTY, [Validators.required, Validators.pattern(LOCATION_PATTERN)]],

@@ -16,7 +16,7 @@ import {
     CarrierDashboardResponse,
     DriverDashboardResponse,
 } from '../../models/dashboard.model';
-import { EMPTY } from 'src/app/shared/utils';
+import { EMPTY, SwalUtils } from 'src/app/shared/utils';
 
 const DEFAULT_ADMIN_DASHBOARD: AdminDashboardResponse = {
     totalCarriers: 0,
@@ -69,31 +69,49 @@ export class DashboardPageComponent implements OnInit {
     ngOnInit(): void {
         const role = this.role;
         if (role === 'CARRIER') {
+            SwalUtils.showLoading(true);
             this.dashboardService.getCarrierDashboard().subscribe({
                 next: (data) => {
                     this.carrierData.set(data);
                     this.loading.set(false);
+                    SwalUtils.showLoading(false);
                     this.cdr.markForCheck();
                 },
-                error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+                error: () => {
+                    this.loading.set(false);
+                    SwalUtils.showLoading(false);
+                    this.cdr.markForCheck();
+                },
             });
         } else if (role === 'DRIVER') {
+            SwalUtils.showLoading(true);
             this.dashboardService.getDriverDashboard().subscribe({
                 next: (data) => {
                     this.driverData.set(data);
                     this.loading.set(false);
+                    SwalUtils.showLoading(false);
                     this.cdr.markForCheck();
                 },
-                error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+                error: () => {
+                    this.loading.set(false);
+                    SwalUtils.showLoading(false);
+                    this.cdr.markForCheck();
+                },
             });
         } else if (role === 'ADMIN') {
+            SwalUtils.showLoading(true);
             this.dashboardService.getAdminDashboard().subscribe({
                 next: (data) => {
                     this.adminData.set(data);
                     this.loading.set(false);
+                    SwalUtils.showLoading(false);
                     this.cdr.markForCheck();
                 },
-                error: () => { this.loading.set(false); this.cdr.markForCheck(); },
+                error: () => {
+                    this.loading.set(false);
+                    SwalUtils.showLoading(false);
+                    this.cdr.markForCheck();
+                },
             });
         } else {
             this.loading.set(false);

@@ -54,8 +54,8 @@ const NAV_GROUPS: NavGroup[] = [
         roles: ['ADMIN', 'CARRIER'],
     },
     {
-        icon: 'report_problem',
-        label: 'Reclamações',
+        icon: 'support_agent',
+        label: 'Suporte',
         route: '/reclamacoes',
         roles: ['CARRIER', 'DRIVER'],
     },
@@ -71,7 +71,7 @@ const NAV_GROUPS: NavGroup[] = [
         children: [
             { label: 'Transportadoras', route: '/admin/transportadoras', roles: ['ADMIN'] },
             { label: 'Motoristas', route: '/admin/motoristas', roles: ['ADMIN'] },
-            { label: 'Reclamações', route: '/admin/reclamacoes', roles: ['ADMIN'] },
+            { label: 'Suporte', route: '/admin/reclamacoes', roles: ['ADMIN'] },
         ],
     },
 ];

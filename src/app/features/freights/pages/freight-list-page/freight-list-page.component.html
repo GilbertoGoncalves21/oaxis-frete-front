@@ -65,22 +65,53 @@
                             }
                         </datalist>
                     </label>
+
                 </section>
 
-                <section class="filter-section filter-section-muted">
-                    <h2>Raio</h2>
+                <section class="filter-section">
+                    <h2>Região</h2>
 
-                    @for (option of radiusOptions; track option.value) {
-                        <label class="filter-check disabled">
-                            <input type="radio" name="radius" disabled />
-                            <span>{{ option.label }}</span>
-                        </label>
+                    <label class="filter-field mb-0">
+                        <span>Filtrar por região</span>
+                        <select [value]="selectedRegion()" (change)="setRegionFilter($event)">
+                            <option value="">Todas as regiões</option>
+                            @for (option of regionOptions; track option.value) {
+                                <option [value]="option.value">{{ option.label }}</option>
+                            }
+                        </select>
+                    </label>
+                </section>
+
+                <section class="filter-section">
+                    <h2>Localização</h2>
+
+                    <button
+                        type="button"
+                        class="location-button"
+                        (click)="requestUserLocation()"
+                        [disabled]="locatingUser()"
+                    >
+                        <mat-icon>my_location</mat-icon>
+                        @if (locatingUser()) {
+                            <span>Localizando...</span>
+                        } @else if (hasUserLocation()) {
+                            <span>Atualizar localização</span>
+                        } @else {
+                            <span>Usar minha localização</span>
+                        }
+                    </button>
+
+                    @if (hasUserLocation()) {
+                        <p class="filter-hint">Ordenando por proximidade.</p>
+                    } @else if (locationUnavailable()) {
+                        <p class="filter-hint filter-hint-warning">
+                            Não foi possível acessar a localização.
+                        </p>
                     }
                 </section>
 
                 <section class="filter-section">
                     <h2>Veículo</h2>
-                    <h3>Pesados</h3>
 
                     @for (vehicleType of vehicleTypeOptions; track vehicleType.value) {
                         <label class="filter-check">
@@ -92,6 +123,34 @@
                             <span>{{ vehicleType.label }}</span>
                         </label>
                     }
+                </section>
+
+                <section class="filter-section">
+                    <h2>Categoria de Carreta</h2>
+
+                    @for (bodyType of bodyTypeOptions; track bodyType.value) {
+                        <label class="filter-check">
+                            <input
+                                type="checkbox"
+                                [checked]="isBodyTypeSelected(bodyType.value)"
+                                (change)="toggleBodyType(bodyType.value)"
+                            />
+                            <span>{{ bodyType.label }}</span>
+                        </label>
+                    }
+                </section>
+
+                <section class="filter-section">
+                    <h2>Rastreado</h2>
+
+                    <label class="filter-field mb-0">
+                        <span>Rastreado</span>
+                        <select [value]="selectedTracker()" (change)="setTrackerFilter($event)">
+                            @for (option of trackerOptions; track option.value) {
+                                <option [value]="option.value">{{ option.label }}</option>
+                            }
+                        </select>
+                    </label>
                 </section>
             </aside>
         </details>
@@ -137,7 +196,12 @@
                             <a class="freight-row-link" [routerLink]="['/fretes', freight.id]">
                                 <span class="freight-side">
                                     <span class="freight-source">{{ freight.carrierName }}</span>
-                                    <span class="freight-code">{{ freight.code }}</span>
+                                    @if (freight.publishedAt) {
+                                        <span class="freight-time">
+                                            <mat-icon>schedule</mat-icon>
+                                            {{ freight.publishedAt | timeAgo }}
+                                        </span>
+                                    }
                                 </span>
 
                                 <span class="route-box">
@@ -164,6 +228,16 @@
                                         }}</span>
                                     }
 
+                                    @if (freight.requiredBodyType) {
+                                        <span class="freight-tag">{{
+                                            getBodyLabel(freight.requiredBodyType)
+                                        }}</span>
+                                    }
+
+                                    @if (freight.requiresTracker) {
+                                        <span class="freight-tag">Rastreado</span>
+                                    }
+
                                     @if (freight.pickupDate) {
                                         <span class="freight-tag">{{
                                             freight.pickupDate | date: 'dd/MM'
@@ -173,6 +247,19 @@
                                     @if (freight.completedAt) {
                                         <span class="freight-tag freight-completed-date">
                                             Finalizado em {{ freight.completedAt | date: 'dd/MM' }}
+                                        </span>
+                                    }
+
+                                    @if (
+                                        freight.distanceKm !== undefined &&
+                                        freight.distanceKm !== null
+                                    ) {
+                                        <span class="freight-tag">
+                                            {{
+                                                freight.distanceKm
+                                                    | number: '1.0-0' : 'pt-BR'
+                                            }}
+                                            km
                                         </span>
                                     }
 

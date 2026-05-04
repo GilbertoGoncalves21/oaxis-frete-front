@@ -29,16 +29,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CityOption } from '../../../../core/services/city.model';
 import { CityService } from '../../../../core/services/city.service';
-import { FreightService } from '../../services/freight.service';
+import { FreightService, FreightUserLocation } from '../../services/freight.service';
 import {
+    BODY_TYPE_LABELS,
+    FREIGHT_BODY_TYPE_OPTIONS,
     FREIGHT_STATUS_LABELS,
+    FREIGHT_VEHICLE_TYPE_OPTIONS,
     FreightStatus,
     FreightSummaryResponse,
     PageResponse,
     VEHICLE_TYPE_LABELS,
-    VehicleType,
 } from '../../models/freight.model';
 import { EMPTY, SwalUtils } from 'src/app/shared/utils';
+import { TimeAgoPipe } from 'src/app/shared/pipes';
 
 interface FreightFilterOption {
     label: string;
@@ -46,10 +49,14 @@ interface FreightFilterOption {
 }
 
 type FreightLocationField = 'destination' | 'origin';
+type FreightRegion = 'NORTH' | 'NORTHEAST' | 'MIDWEST' | 'SOUTHEAST' | 'SOUTH';
+type TrackerFilter = '' | 'YES' | 'NO';
 
 const CITY_SEARCH_DEBOUNCE_MS = 250;
 const COLLAPSIBLE_FILTER_BREAKPOINT = 1024;
 const EDITABLE_FREIGHT_STATUSES: FreightStatus[] = ['DRAFT', 'PUBLISHED'];
+const GEOLOCATION_MAXIMUM_AGE_MS = 300000;
+const GEOLOCATION_TIMEOUT_MS = 10000;
 const DIACRITICS_REGEX = /[\u0300-\u036f]/g;
 
 const FREIGHT_LIST_SCOPE = {
@@ -60,20 +67,26 @@ const FREIGHT_LIST_SCOPE = {
 
 type FreightListScope = (typeof FREIGHT_LIST_SCOPE)[keyof typeof FREIGHT_LIST_SCOPE];
 
-const RADIUS_FILTER_OPTIONS: FreightFilterOption[] = [
-    { label: '50 km', value: '50' },
-    { label: '100 km', value: '100' },
-    { label: '200 km', value: '200' },
+const REGION_FILTER_OPTIONS: FreightFilterOption[] = [
+    { label: 'Norte', value: 'NORTH' },
+    { label: 'Nordeste', value: 'NORTHEAST' },
+    { label: 'Centro-Oeste', value: 'MIDWEST' },
+    { label: 'Sudeste', value: 'SOUTHEAST' },
+    { label: 'Sul', value: 'SOUTH' },
 ];
 
-const VEHICLE_FILTER_TYPES: VehicleType[] = [
-    'TRAILER',
-    'TRUCK',
-    'DOUBLE_TRAILER',
-    'TRIPLE_TRAILER',
-    'MEDIUM_TRUCK',
-    'LIGHT_TRUCK',
-    'VAN',
+const REGION_STATES: Record<FreightRegion, string[]> = {
+    NORTH: ['AC', 'AP', 'AM', 'PA', 'RO', 'RR', 'TO'],
+    NORTHEAST: ['AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE'],
+    MIDWEST: ['DF', 'GO', 'MT', 'MS'],
+    SOUTHEAST: ['ES', 'MG', 'RJ', 'SP'],
+    SOUTH: ['PR', 'RS', 'SC'],
+};
+
+const TRACKER_FILTER_OPTIONS: FreightFilterOption[] = [
+    { label: 'Todos', value: '' },
+    { label: 'Sim', value: 'YES' },
+    { label: 'Não', value: 'NO' },
 ];
 
 const FREIGHT_STATUS_OPTIONS: FreightFilterOption[] = [
@@ -92,6 +105,7 @@ const FREIGHT_STATUS_OPTIONS: FreightFilterOption[] = [
         DatePipe,
         DecimalPipe,
         CurrencyPipe,
+        TimeAgoPipe,
     ],
     templateUrl: './freight-list-page.component.html',
     styleUrl: './freight-list-page.component.scss',
@@ -104,6 +118,7 @@ export class FreightListPageComponent implements OnInit {
     private readonly destinationCitySearch = new Subject<string>();
     private readonly destroyRef = inject(DestroyRef);
     private readonly freightService = inject(FreightService);
+    private hasRequestedUserLocation = false;
     private hasViewportInitialized = false;
     private readonly originCitySearch = new Subject<string>();
 
@@ -113,14 +128,21 @@ export class FreightListPageComponent implements OnInit {
     readonly emptyValue = EMPTY;
     readonly freights = signal<FreightSummaryResponse[]>([]);
     readonly filtersPanelOpen = signal(false);
+    readonly locatingUser = signal(false);
+    readonly locationUnavailable = signal(false);
     readonly loading = signal(true);
     readonly originFilter = signal(EMPTY);
     readonly originOptions = signal<CityOption[]>([]);
     readonly pageIndex = signal(0);
     readonly pageSize = signal(10);
     readonly scope = signal<FreightListScope>(FREIGHT_LIST_SCOPE.ALL);
+    readonly selectedBodyTypes = signal<string[]>([]);
+    readonly selectedRegion = signal<string>(EMPTY);
+    readonly selectedTracker = signal<TrackerFilter>(EMPTY as TrackerFilter);
     readonly selectedVehicleTypes = signal<string[]>([]);
     readonly totalElements = signal(0);
+    readonly userLatitude = signal<number | null>(null);
+    readonly userLongitude = signal<number | null>(null);
 
     readonly filteredFreights = computed<FreightSummaryResponse[]>(() =>
         this.freights().filter((freight) => this.matchesFilters(freight)),
@@ -129,15 +151,28 @@ export class FreightListPageComponent implements OnInit {
         () =>
             this.originFilter() !== EMPTY ||
             this.destinationFilter() !== EMPTY ||
+            this.selectedRegion() !== EMPTY ||
+            this.selectedTracker() !== EMPTY ||
+            this.selectedBodyTypes().length > 0 ||
             this.selectedVehicleTypes().length > 0,
     );
-    readonly radiusOptions = RADIUS_FILTER_OPTIONS;
+    readonly hasUserLocation = computed<boolean>(
+        () => this.userLatitude() !== null && this.userLongitude() !== null,
+    );
+    readonly bodyTypeOptions: FreightFilterOption[] = FREIGHT_BODY_TYPE_OPTIONS.map(
+        (bodyType) => ({
+            label: BODY_TYPE_LABELS[bodyType],
+            value: bodyType,
+        }),
+    );
+    readonly regionOptions = REGION_FILTER_OPTIONS;
     readonly resultCount = computed<number>(() =>
         this.hasActiveFilters() ? this.filteredFreights().length : this.totalElements(),
     );
     readonly statusLabels = FREIGHT_STATUS_LABELS;
     readonly statusOptions = FREIGHT_STATUS_OPTIONS;
-    readonly vehicleTypeOptions: FreightFilterOption[] = VEHICLE_FILTER_TYPES.map(
+    readonly trackerOptions = TRACKER_FILTER_OPTIONS;
+    readonly vehicleTypeOptions: FreightFilterOption[] = FREIGHT_VEHICLE_TYPE_OPTIONS.map(
         (vehicleType) => ({
             label: VEHICLE_TYPE_LABELS[vehicleType],
             value: vehicleType,
@@ -280,12 +315,23 @@ export class FreightListPageComponent implements OnInit {
         this.destinationOptions.set([]);
         this.originFilter.set(EMPTY);
         this.originOptions.set([]);
+        this.selectedBodyTypes.set([]);
+        this.selectedRegion.set(EMPTY);
+        this.selectedTracker.set(EMPTY as TrackerFilter);
         this.selectedVehicleTypes.set([]);
         this.cdr.markForCheck();
     }
 
+    getBodyLabel(type: string): string {
+        return (BODY_TYPE_LABELS as Record<string, string>)[type] ?? type;
+    }
+
     getVehicleLabel(type: string): string {
         return (VEHICLE_TYPE_LABELS as Record<string, string>)[type] ?? type;
+    }
+
+    isBodyTypeSelected(bodyType: string): boolean {
+        return this.selectedBodyTypes().includes(bodyType);
     }
 
     isVehicleTypeSelected(vehicleType: string): boolean {
@@ -295,6 +341,7 @@ export class FreightListPageComponent implements OnInit {
     load(): void {
         this.loading.set(true);
         this.cdr.markForCheck();
+        SwalUtils.showLoading(true);
         this.selectFreightRequest()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
@@ -302,6 +349,7 @@ export class FreightListPageComponent implements OnInit {
                     this.freights.set(response.content);
                     this.totalElements.set(response.totalElements);
                     this.loading.set(false);
+                    SwalUtils.showLoading(false);
                     this.cdr.markForCheck();
                 },
                 error: () => {
@@ -323,8 +371,38 @@ export class FreightListPageComponent implements OnInit {
                 this.scope.set(this.resolveScope(queryParameters.get('scope')));
                 this.pageIndex.set(0);
                 this.cdr.markForCheck();
-                this.load();
+                this.bootstrapWithLocationIfGranted();
             });
+    }
+
+    private bootstrapWithLocationIfGranted(): void {
+        this.checkGeolocationPermission().then((permissionState) => {
+            if (permissionState === 'granted') {
+                this.requestUserLocation();
+                return;
+            }
+
+            this.load();
+
+            const shouldPrompt =
+                (permissionState === 'prompt' || permissionState === 'unavailable') &&
+                !this.hasRequestedUserLocation;
+
+            if (shouldPrompt) {
+                this.requestUserLocation();
+            }
+        });
+    }
+
+    private checkGeolocationPermission(): Promise<PermissionState | 'unavailable'> {
+        if (typeof navigator === 'undefined' || !navigator.permissions?.query) {
+            return Promise.resolve('unavailable');
+        }
+
+        return navigator.permissions
+            .query({ name: 'geolocation' as PermissionName })
+            .then((status) => status.state)
+            .catch(() => 'unavailable');
     }
 
     onPage(event: PageEvent): void {
@@ -351,10 +429,20 @@ export class FreightListPageComponent implements OnInit {
         this.cdr.markForCheck();
     }
 
+    setRegionFilter(event: Event): void {
+        this.selectedRegion.set(this.getSelectValue(event));
+        this.cdr.markForCheck();
+    }
+
     setOriginFilter(event: Event): void {
         const filterValue = this.getFilterValue(event);
         this.originFilter.set(filterValue);
         this.originCitySearch.next(filterValue);
+        this.cdr.markForCheck();
+    }
+
+    setTrackerFilter(event: Event): void {
+        this.selectedTracker.set(this.getSelectValue(event) as TrackerFilter);
         this.cdr.markForCheck();
     }
 
@@ -378,6 +466,22 @@ export class FreightListPageComponent implements OnInit {
         return this.statusOptions.some((option) => option.value === status) ? status : '';
     }
 
+    toggleBodyType(bodyType: string): void {
+        const selectedBodyTypes = this.selectedBodyTypes();
+        if (selectedBodyTypes.includes(bodyType)) {
+            this.selectedBodyTypes.set(
+                selectedBodyTypes.filter(
+                    (selectedBodyType) => selectedBodyType !== bodyType,
+                ),
+            );
+            this.cdr.markForCheck();
+            return;
+        }
+
+        this.selectedBodyTypes.set([...selectedBodyTypes, bodyType]);
+        this.cdr.markForCheck();
+    }
+
     toggleVehicleType(vehicleType: string): void {
         const selectedVehicleTypes = this.selectedVehicleTypes();
         if (selectedVehicleTypes.includes(vehicleType)) {
@@ -398,8 +502,73 @@ export class FreightListPageComponent implements OnInit {
         return freight.id;
     }
 
+    requestUserLocation(): void {
+        this.hasRequestedUserLocation = true;
+        if (typeof navigator === 'undefined' || !navigator.geolocation) {
+            this.locationUnavailable.set(true);
+            this.cdr.markForCheck();
+            SwalUtils.showErrorMessage(
+                'Geolocalização não é suportada neste navegador.',
+            );
+            return;
+        }
+
+        if (typeof window !== 'undefined' && !window.isSecureContext) {
+            this.locationUnavailable.set(true);
+            this.cdr.markForCheck();
+            SwalUtils.showErrorMessage(
+                'A localização só funciona em HTTPS ou localhost. Acesse o site por https:// ou http://localhost.',
+            );
+            return;
+        }
+
+        this.locatingUser.set(true);
+        this.locationUnavailable.set(false);
+        this.cdr.markForCheck();
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                this.userLatitude.set(position.coords.latitude);
+                this.userLongitude.set(position.coords.longitude);
+                this.locatingUser.set(false);
+                this.locationUnavailable.set(false);
+                this.pageIndex.set(0);
+                this.cdr.markForCheck();
+                this.load();
+            },
+            (error) => {
+                this.locatingUser.set(false);
+                this.locationUnavailable.set(true);
+                this.cdr.markForCheck();
+                SwalUtils.showErrorMessage(this.geolocationErrorMessage(error));
+            },
+            {
+                enableHighAccuracy: false,
+                maximumAge: GEOLOCATION_MAXIMUM_AGE_MS,
+                timeout: GEOLOCATION_TIMEOUT_MS,
+            },
+        );
+    }
+
+    private geolocationErrorMessage(error: GeolocationPositionError): string {
+        if (error.code === error.PERMISSION_DENIED) {
+            return 'Permissão de localização negada. Habilite o acesso nas configurações do navegador.';
+        }
+        if (error.code === error.POSITION_UNAVAILABLE) {
+            return 'Localização indisponível no momento. Verifique GPS/conexão e tente novamente.';
+        }
+        if (error.code === error.TIMEOUT) {
+            return 'Tempo esgotado ao obter localização. Tente novamente.';
+        }
+        return 'Não foi possível obter sua localização.';
+    }
+
     private getFilterValue(event: Event): string {
         return event.target instanceof HTMLInputElement ? event.target.value : EMPTY;
+    }
+
+    private getSelectValue(event: Event): string {
+        return event.target instanceof HTMLSelectElement ? event.target.value : EMPTY;
     }
 
     private getSelectedStatus(event: Event): FreightStatus | null {
@@ -415,6 +584,8 @@ export class FreightListPageComponent implements OnInit {
     private matchesFilters(freight: FreightSummaryResponse): boolean {
         const originFilter = this.normalizeText(this.originFilter());
         const destinationFilter = this.normalizeText(this.destinationFilter());
+        const selectedRegion = this.selectedRegion() as FreightRegion | '';
+        const selectedTracker = this.selectedTracker();
         const originMatches =
             originFilter === EMPTY || this.normalizeText(freight.originLocation).includes(originFilter);
         const destinationMatches =
@@ -423,12 +594,32 @@ export class FreightListPageComponent implements OnInit {
         const vehicleMatches =
             !this.selectedVehicleTypes().length ||
             this.selectedVehicleTypes().includes(freight.requiredVehicleType ?? EMPTY);
+        const bodyMatches =
+            !this.selectedBodyTypes().length ||
+            this.selectedBodyTypes().includes(freight.requiredBodyType ?? EMPTY);
+        const trackerMatches =
+            selectedTracker === EMPTY ||
+            (selectedTracker === 'YES' ? freight.requiresTracker : !freight.requiresTracker);
+        const regionMatches =
+            !selectedRegion ||
+            this.locationIsInRegion(freight.originLocation, selectedRegion as FreightRegion) ||
+            this.locationIsInRegion(freight.destinationLocation, selectedRegion as FreightRegion);
 
-        return originMatches && destinationMatches && vehicleMatches;
+        return originMatches && destinationMatches && vehicleMatches && bodyMatches && trackerMatches && regionMatches;
     }
 
     private normalizeText(value: string): string {
         return value.normalize('NFD').replace(DIACRITICS_REGEX, EMPTY).toLowerCase().trim();
+    }
+
+    private locationIsInRegion(location: string, region: FreightRegion): boolean {
+        const state = this.extractState(location);
+        return !!state && REGION_STATES[region].includes(state);
+    }
+
+    private extractState(location: string): string | null {
+        const state = location.split(' - ').pop()?.trim().toUpperCase();
+        return state?.length === 2 ? state : null;
     }
 
     private resolveScope(scope: string | null): FreightListScope {
@@ -446,16 +637,28 @@ export class FreightListPageComponent implements OnInit {
     private selectFreightRequest(): Observable<PageResponse<FreightSummaryResponse>> {
         const page = this.pageIndex();
         const size = this.pageSize();
+        const location = this.getUserLocation();
 
         if (this.scope() === FREIGHT_LIST_SCOPE.MINE && this.role === 'CARRIER') {
-            return this.freightService.listMine(page, size);
+            return this.freightService.listMine(page, size, location);
         }
 
         if (this.scope() === FREIGHT_LIST_SCOPE.ASSIGNED && this.role === 'DRIVER') {
-            return this.freightService.listAssigned(page, size);
+            return this.freightService.listAssigned(page, size, location);
         }
 
-        return this.freightService.listPublished(page, size);
+        return this.freightService.listPublished(page, size, location);
+    }
+
+    private getUserLocation(): FreightUserLocation | undefined {
+        const latitude = this.userLatitude();
+        const longitude = this.userLongitude();
+
+        if (latitude === null || longitude === null) {
+            return undefined;
+        }
+
+        return { latitude, longitude };
     }
 
     private confirmStatusChange(status: FreightStatus): Promise<boolean | string> {
