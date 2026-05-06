@@ -6,12 +6,22 @@
         </span>
 
         @if (canCreateFreight) {
-            <a mat-flat-button routerLink="/fretes/novo" class="btn-new">
+            <a mat-flat-button color="primary" routerLink="/fretes/novo" class="btn-new hide-mobile">
                 <mat-icon>add</mat-icon>
                 Novo Frete
             </a>
         }
     </header>
+
+    @if (scopeOptions().length > 1) {
+        <app-segmented-control
+            class="scope-tabs"
+            [options]="scopeOptions()"
+            [value]="scope()"
+            ariaLabel="Filtrar por escopo de fretes"
+            (valueChange)="setScope($event)"
+        />
+    }
 
     <section class="freights-shell">
         <details
@@ -290,20 +300,34 @@
                             ) {
                                 <div class="freight-row-actions">
                                     @if (canManageFreightStatus(freight)) {
-                                        <label class="status-select">
-                                            <span>Status</span>
-                                            <select
-                                                [value]="statusSelectValue(freight.status)"
-                                                (change)="changeFreightStatus(freight, $event)"
+                                        @if (isDesktop()) {
+                                            <label class="status-select">
+                                                <span>Status</span>
+                                                <select
+                                                    [value]="statusSelectValue(freight.status)"
+                                                    (change)="changeFreightStatus(freight, $event)"
+                                                >
+                                                    <option value="" disabled>Selecionar</option>
+                                                    @for (option of statusOptions; track option.value) {
+                                                        <option [value]="option.value">
+                                                            {{ option.label }}
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </label>
+                                        } @else {
+                                            <button
+                                                type="button"
+                                                class="status-trigger"
+                                                (click)="openStatusSheet(freight)"
                                             >
-                                                <option value="" disabled>Selecionar</option>
-                                                @for (option of statusOptions; track option.value) {
-                                                    <option [value]="option.value">
-                                                        {{ option.label }}
-                                                    </option>
-                                                }
-                                            </select>
-                                        </label>
+                                                <span class="status-trigger-label">Status</span>
+                                                <span class="status-trigger-value">
+                                                    {{ currentStatusLabel(freight.status) }}
+                                                </span>
+                                                <mat-icon aria-hidden="true">unfold_more</mat-icon>
+                                            </button>
+                                        }
                                     }
 
                                     @if (canCompleteFreight(freight)) {
@@ -342,4 +366,14 @@
             }
         </section>
     </section>
+
+    @if (canCreateFreight) {
+        <span class="fab-mobile-only">
+            <app-action-fab
+                icon="add"
+                label="Novo"
+                (action)="goToNewFreight()"
+            />
+        </span>
+    }
 </section>

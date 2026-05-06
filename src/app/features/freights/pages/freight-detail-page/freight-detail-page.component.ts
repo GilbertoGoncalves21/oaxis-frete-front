@@ -2,8 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { DatePipe } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { FreightService } from '../../services/freight.service';
 import {
@@ -14,6 +18,11 @@ import {
   VEHICLE_TYPE_LABELS,
 } from '../../models/freight.model';
 import { PhoneUtils, SwalUtils } from 'src/app/shared/utils';
+import {
+  FreightStatusOption,
+  FreightStatusSheetComponent,
+  FreightStatusSheetData,
+} from '../../components/freight-status-sheet/freight-status-sheet.component';
 
 interface FreightContactDialogItem {
   label: string;
@@ -46,7 +55,14 @@ export class FreightDetailPageComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly freightService = inject(FreightService);
   private readonly dialog = inject(MatDialog);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly breakpoints = inject(BreakpointObserver);
   readonly authService = inject(AuthService);
+
+  readonly isDesktop = toSignal(
+    this.breakpoints.observe(['(min-width: 1024px)']).pipe(map(s => s.matches)),
+    { initialValue: false }
+  );
   private readonly moneyFormatter = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
@@ -111,7 +127,39 @@ export class FreightDetailPageComponent implements OnInit {
       : null;
 
     if (!freight || !status || status === freight.status) return;
+    this.applyStatusChange(freight, status);
+  }
 
+  openStatusSheet(): void {
+    const freight = this.freight();
+    if (!freight) return;
+
+    const options: FreightStatusOption[] = this.statusOptions.map(opt => ({
+      value: opt.value,
+      label: opt.label,
+    }));
+
+    const data: FreightStatusSheetData = {
+      title: 'Alterar status',
+      currentValue: this.statusSelectValue(freight.status),
+      options,
+    };
+
+    this.bottomSheet
+      .open(FreightStatusSheetComponent, { data })
+      .afterDismissed()
+      .subscribe(selected => {
+        if (!selected || selected === freight.status) return;
+        this.applyStatusChange(freight, selected as FreightStatus);
+      });
+  }
+
+  currentStatusLabel(status: FreightStatus): string {
+    const opt = this.statusOptions.find(o => o.value === status);
+    return opt?.label ?? this.statusLabels[status] ?? '—';
+  }
+
+  private applyStatusChange(freight: FreightResponse, status: FreightStatus): void {
     this.confirmStatusChange(status).then(driverCpf => {
       if (driverCpf === false) {
         this.cdr.markForCheck();

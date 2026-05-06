@@ -1,329 +1,272 @@
-<div class="form-container">
-    <div class="form-header">
-        <a mat-icon-button routerLink="/fretes"><mat-icon>arrow_back</mat-icon></a>
-        <div>
-            <h1 class="form-title">{{ editId() ? 'Editar Frete' : 'Novo Frete' }}</h1>
+<section class="form-container">
+    <header class="form-header">
+        <a mat-icon-button routerLink="/fretes" aria-label="Voltar">
+            <mat-icon>arrow_back</mat-icon>
+        </a>
+        <div class="form-header-text">
+            <h1 class="form-title">{{ editId() ? 'Editar frete' : 'Novo frete' }}</h1>
             <p class="form-subtitle">Preencha as informações do frete abaixo.</p>
         </div>
-    </div>
+    </header>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>trip_origin</mat-icon> Origem</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                <div class="row g-3">
-                    <div class="col-12 col-md-4">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Origem *</mat-label>
-                            <input
-                                matInput
-                                formControlName="originLocation"
-                                placeholder="Cidade - UF"
-                                [matAutocomplete]="originLocationAutocomplete"
-                                (blur)="syncTypedLocation('origin')"
-                            />
-                            @if (loadingOriginLocation()) {
-                                <mat-icon matSuffix>hourglass_empty</mat-icon>
-                            }
-                            <mat-autocomplete
-                                #originLocationAutocomplete="matAutocomplete"
-                                (optionSelected)="selectLocation('origin', $event)"
-                            >
-                                @for (location of originLocationOptions(); track location.label) {
-                                    <mat-option [value]="location.label">{{
-                                        location.label
-                                    }}</mat-option>
-                                }
-                            </mat-autocomplete>
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-2">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Data de Coleta *</mat-label>
-                            <input matInput formControlName="pickupDate" type="date" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Endereço de Coleta</mat-label>
-                            <input matInput formControlName="pickupAddress" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-2">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Horário de Coleta</mat-label>
-                            <input matInput formControlName="pickupTime" type="time" />
-                        </mat-form-field>
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>place</mat-icon> Destino</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                <div class="row g-3">
-                    <div class="col-12 col-md-4">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Destino *</mat-label>
-                            <input
-                                matInput
-                                formControlName="destinationLocation"
-                                placeholder="Cidade - UF"
-                                [matAutocomplete]="destinationLocationAutocomplete"
-                                (blur)="syncTypedLocation('destination')"
-                            />
-                            @if (loadingDestinationLocation()) {
-                                <mat-icon matSuffix>hourglass_empty</mat-icon>
-                            }
-                            <mat-autocomplete
-                                #destinationLocationAutocomplete="matAutocomplete"
-                                (optionSelected)="selectLocation('destination', $event)"
-                            >
-                                @for (location of destinationLocationOptions(); track location.label) {
-                                    <mat-option [value]="location.label">{{
-                                        location.label
-                                    }}</mat-option>
-                                }
-                            </mat-autocomplete>
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-2">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Data de Entrega</mat-label>
-                            <input matInput formControlName="deliveryDate" type="date" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Endereço de Entrega</mat-label>
-                            <input matInput formControlName="deliveryAddress" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-2">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Horário de Entrega</mat-label>
-                            <input matInput formControlName="deliveryTime" type="time" />
-                        </mat-form-field>
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>inventory_2</mat-icon> Carga</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                <div class="row g-3">
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Tipo de Carga *</mat-label>
-                            <input
-                                matInput
-                                formControlName="cargoType"
-                                placeholder="Ex: Eletrônicos, Alimentos..."
-                            />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Peso (kg)</mat-label>
-                            <input matInput formControlName="weightKg" type="number" min="0" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Volume (m³)</mat-label>
-                            <input matInput formControlName="volumeM3" type="number" min="0" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Valor da Mercadoria (R$)</mat-label>
-                            <input
-                                matInput
-                                formControlName="merchandiseValue"
-                                type="number"
-                                min="0"
-                            />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Descrição da Carga</mat-label>
-                            <textarea
-                                matInput
-                                formControlName="cargoDescription"
-                                rows="2"
-                            ></textarea>
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Observações da Carga</mat-label>
-                            <textarea matInput formControlName="cargoNotes" rows="2"></textarea>
-                        </mat-form-field>
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>local_shipping</mat-icon> Requisitos do Veículo</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Tipo de Veículo</mat-label>
-                            <mat-select formControlName="requiredVehicleType">
-                                <mat-option value="">Qualquer</mat-option>
-                                @for (vt of vehicleTypes; track vt[0]) {
-                                    <mat-option [value]="vt[0]">{{ vt[1] }}</mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Categoria de Carreta</mat-label>
-                            <mat-select formControlName="requiredBodyType">
-                                <mat-option value="">Qualquer</mat-option>
-                                @for (bt of bodyTypes; track bt[0]) {
-                                    <mat-option [value]="bt[0]">{{ bt[1] }}</mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 mt-0">
-                        <mat-checkbox formControlName="requiresTracker"
-                            >Rastreado</mat-checkbox
-                        >
-                    </div>
-                    <div class="col-12">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Observações para o Motorista</mat-label>
-                            <textarea matInput formControlName="driverNotes" rows="2"></textarea>
-                        </mat-form-field>
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>payments</mat-icon> Frete e Pagamento</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                <div class="row g-3">
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Valor do Frete (R$)</mat-label>
-                            <input matInput formControlName="freightValue" type="number" min="0" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Adiantamento (R$)</mat-label>
-                            <input matInput formControlName="advance" type="number" min="0" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Saldo (R$)</mat-label>
-                            <input matInput formControlName="balance" type="number" min="0" />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 col-md-3">
-                        <mat-form-field appearance="outline" class="w-100">
-                            <mat-label>Forma de Pagamento</mat-label>
-                            <input
-                                matInput
-                                formControlName="paymentMethod"
-                                placeholder="PIX, TED, Boleto..."
-                            />
-                        </mat-form-field>
-                    </div>
-                    <div class="col-12 mt-0">
-                        <mat-checkbox formControlName="negotiable">Valor negociável</mat-checkbox>
-                        <mat-checkbox formControlName="tollIncluded" class="ms-4"
-                            >Pedágio incluído</mat-checkbox
-                        >
-                    </div>
-                </div>
-            </mat-card-content>
-        </mat-card>
-
-        <mat-card class="mat-elevation-z1">
-            <mat-card-header
-                ><mat-card-title
-                    ><mat-icon>person</mat-icon> Responsável pelo Frete</mat-card-title
-                ></mat-card-header
-            >
-            <mat-card-content>
-                @if (loadingContacts()) {
-                    <div class="contact-loading">
-                        <mat-icon>hourglass_empty</mat-icon>
-                        <span>Carregando contatos...</span>
-                    </div>
-                } @else if (!contacts().length) {
-                    <div class="contact-empty">
-                        <mat-icon>person_add</mat-icon>
-                        <span>Nenhum contato cadastrado.</span>
-                        <a mat-stroked-button routerLink="/contatos">Cadastrar contato</a>
-                    </div>
-                } @else {
-                    <div class="contact-card-grid">
-                        @for (contact of contacts(); track contact.id) {
-                            <button
-                                type="button"
-                                class="contact-card"
-                                [class.contact-card-selected]="isContactSelected(contact.id)"
-                                (click)="toggleContact(contact)"
-                            >
-                                <span class="contact-card-check">
-                                    @if (isContactSelected(contact.id)) {
-                                        <mat-icon>check</mat-icon>
-                                    }
-                                </span>
-                                <span class="contact-card-name">{{ contact.name }}</span>
-                                <span class="contact-card-role">{{ contact.jobTitle || 'Sem cargo' }}</span>
-                                <span class="contact-card-phone">{{ contact.whatsapp }}</span>
-                            </button>
-                        }
-                    </div>
-                }
-            </mat-card-content>
-        </mat-card>
-
-        <div class="form-actions">
-            <a mat-stroked-button routerLink="/fretes">Cancelar</a>
-            <button mat-flat-button type="submit" [disabled]="saving()">
-                @if (saving()) {
-                    <ng-container>Salvando...</ng-container>
-                } @else {
-                    <ng-container
-                        ><mat-icon>save</mat-icon>
-                        {{ editId() ? 'Salvar Alterações' : 'Criar Frete' }}</ng-container
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form">
+        <!-- Origem -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">trip_origin</mat-icon>
+                <h2>Origem</h2>
+            </header>
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Origem *</mat-label>
+                    <input
+                        matInput
+                        formControlName="originLocation"
+                        placeholder="Cidade - UF"
+                        [matAutocomplete]="originLocationAutocomplete"
+                        (blur)="syncTypedLocation('origin')"
+                    />
+                    @if (loadingOriginLocation()) {
+                        <mat-icon matSuffix aria-hidden="true">hourglass_empty</mat-icon>
+                    }
+                    <mat-autocomplete
+                        #originLocationAutocomplete="matAutocomplete"
+                        (optionSelected)="selectLocation('origin', $event)"
                     >
-                }
+                        @for (location of originLocationOptions(); track location.label) {
+                            <mat-option [value]="location.label">{{ location.label }}</mat-option>
+                        }
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Data de coleta *</mat-label>
+                    <input matInput formControlName="pickupDate" type="date" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field field-wide">
+                    <mat-label>Endereço de coleta</mat-label>
+                    <input matInput formControlName="pickupAddress" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Horário de coleta</mat-label>
+                    <input matInput formControlName="pickupTime" type="time" />
+                </mat-form-field>
+            </div>
+        </section>
+
+        <!-- Destino -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">place</mat-icon>
+                <h2>Destino</h2>
+            </header>
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Destino *</mat-label>
+                    <input
+                        matInput
+                        formControlName="destinationLocation"
+                        placeholder="Cidade - UF"
+                        [matAutocomplete]="destinationLocationAutocomplete"
+                        (blur)="syncTypedLocation('destination')"
+                    />
+                    @if (loadingDestinationLocation()) {
+                        <mat-icon matSuffix aria-hidden="true">hourglass_empty</mat-icon>
+                    }
+                    <mat-autocomplete
+                        #destinationLocationAutocomplete="matAutocomplete"
+                        (optionSelected)="selectLocation('destination', $event)"
+                    >
+                        @for (location of destinationLocationOptions(); track location.label) {
+                            <mat-option [value]="location.label">{{ location.label }}</mat-option>
+                        }
+                    </mat-autocomplete>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Data de entrega</mat-label>
+                    <input matInput formControlName="deliveryDate" type="date" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field field-wide">
+                    <mat-label>Endereço de entrega</mat-label>
+                    <input matInput formControlName="deliveryAddress" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Horário de entrega</mat-label>
+                    <input matInput formControlName="deliveryTime" type="time" />
+                </mat-form-field>
+            </div>
+        </section>
+
+        <!-- Carga -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                <h2>Carga</h2>
+            </header>
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Tipo de carga *</mat-label>
+                    <input matInput formControlName="cargoType" placeholder="Ex: Eletrônicos, Alimentos..." />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Peso (kg)</mat-label>
+                    <input matInput formControlName="weightKg" type="number" min="0" inputmode="numeric" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Volume (m³)</mat-label>
+                    <input matInput formControlName="volumeM3" type="number" min="0" inputmode="decimal" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Valor da mercadoria (R$)</mat-label>
+                    <input matInput formControlName="merchandiseValue" type="number" min="0" inputmode="decimal" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field field-wide">
+                    <mat-label>Descrição da carga</mat-label>
+                    <textarea matInput formControlName="cargoDescription" rows="2"></textarea>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field field-wide">
+                    <mat-label>Observações da carga</mat-label>
+                    <textarea matInput formControlName="cargoNotes" rows="2"></textarea>
+                </mat-form-field>
+            </div>
+        </section>
+
+        <!-- Veículo -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">local_shipping</mat-icon>
+                <h2>Requisitos do veículo</h2>
+            </header>
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Tipo de veículo</mat-label>
+                    <mat-select formControlName="requiredVehicleType">
+                        <mat-option value="">Qualquer</mat-option>
+                        @for (vt of vehicleTypes; track vt[0]) {
+                            <mat-option [value]="vt[0]">{{ vt[1] }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Categoria de carreta</mat-label>
+                    <mat-select formControlName="requiredBodyType">
+                        <mat-option value="">Qualquer</mat-option>
+                        @for (bt of bodyTypes; track bt[0]) {
+                            <mat-option [value]="bt[0]">{{ bt[1] }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <div class="checkbox-row field-wide">
+                    <mat-checkbox formControlName="requiresTracker">Rastreado</mat-checkbox>
+                </div>
+
+                <mat-form-field appearance="outline" class="field field-wide">
+                    <mat-label>Observações para o motorista</mat-label>
+                    <textarea matInput formControlName="driverNotes" rows="2"></textarea>
+                </mat-form-field>
+            </div>
+        </section>
+
+        <!-- Pagamento -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">payments</mat-icon>
+                <h2>Frete e pagamento</h2>
+            </header>
+            <div class="form-grid">
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Valor do frete (R$)</mat-label>
+                    <input matInput formControlName="freightValue" type="number" min="0" inputmode="decimal" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Adiantamento (R$)</mat-label>
+                    <input matInput formControlName="advance" type="number" min="0" inputmode="decimal" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Saldo (R$)</mat-label>
+                    <input matInput formControlName="balance" type="number" min="0" inputmode="decimal" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="field">
+                    <mat-label>Forma de pagamento</mat-label>
+                    <input matInput formControlName="paymentMethod" placeholder="PIX, TED, Boleto..." />
+                </mat-form-field>
+
+                <div class="checkbox-row field-wide">
+                    <mat-checkbox formControlName="negotiable">Valor negociável</mat-checkbox>
+                    <mat-checkbox formControlName="tollIncluded">Pedágio incluído</mat-checkbox>
+                </div>
+            </div>
+        </section>
+
+        <!-- Responsável -->
+        <section class="form-section">
+            <header class="form-section-head">
+                <mat-icon aria-hidden="true">person</mat-icon>
+                <h2>Responsável pelo frete</h2>
+            </header>
+
+            @if (loadingContacts()) {
+                <div class="contact-state">
+                    <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+                    <span>Carregando contatos...</span>
+                </div>
+            } @else if (!contacts().length) {
+                <div class="contact-state">
+                    <mat-icon aria-hidden="true">person_add</mat-icon>
+                    <span>Nenhum contato cadastrado.</span>
+                    <a mat-stroked-button routerLink="/contatos">Cadastrar contato</a>
+                </div>
+            } @else {
+                <div class="contact-grid">
+                    @for (contact of contacts(); track contact.id) {
+                        <button
+                            type="button"
+                            class="contact-pick"
+                            [class.contact-pick--selected]="isContactSelected(contact.id)"
+                            [attr.aria-pressed]="isContactSelected(contact.id)"
+                            (click)="toggleContact(contact)"
+                        >
+                            <span class="contact-pick-check" aria-hidden="true">
+                                @if (isContactSelected(contact.id)) {
+                                    <mat-icon>check</mat-icon>
+                                }
+                            </span>
+                            <span class="contact-pick-name">{{ contact.name }}</span>
+                            <span class="contact-pick-role">{{ contact.jobTitle || 'Sem cargo' }}</span>
+                            <span class="contact-pick-phone">{{ contact.whatsapp }}</span>
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+
+        <footer class="form-actions">
+            <a mat-stroked-button routerLink="/fretes" class="btn-cancel">Cancelar</a>
+            <button mat-flat-button color="primary" type="submit" class="btn-save" [disabled]="saving()">
+                <mat-icon aria-hidden="true">{{ saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
+                <span>
+                    @if (saving()) {
+                        Salvando...
+                    } @else {
+                        {{ editId() ? 'Salvar alterações' : 'Criar frete' }}
+                    }
+                </span>
             </button>
-        </div>
+        </footer>
     </form>
-</div>
+</section>

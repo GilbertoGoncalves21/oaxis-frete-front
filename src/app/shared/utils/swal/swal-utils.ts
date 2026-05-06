@@ -2,9 +2,17 @@ import Swal from "sweetalert2"
 
 const CPF_LENGTH = 11;
 
+// Configura defaults globais para responsividade mobile-first.
+// A classe 'app-swal' é definida em src/styles.scss.
+const SwalApp = Swal.mixin({
+    customClass: {
+        popup: 'app-swal',
+    },
+});
+
 export class SwalUtils {
     static showConfirmationDialog(title: string, text: string): Promise<boolean> {
-        return Swal.fire({
+        return SwalApp.fire({
             title: title,
             text: text,
             icon: 'warning',
@@ -18,7 +26,7 @@ export class SwalUtils {
     }
 
     static showTextInputDialog(title: string, text: string, placeholder: string): Promise<string | null> {
-        return Swal.fire({
+        return SwalApp.fire({
             title,
             text,
             input: 'text',
@@ -36,7 +44,7 @@ export class SwalUtils {
     }
 
     static showCpfInputDialog(title: string, text: string): Promise<string | null> {
-        return Swal.fire({
+        return SwalApp.fire({
             title,
             text,
             input: 'text',
@@ -69,7 +77,7 @@ export class SwalUtils {
     static showErrorMessage(message: string): void {
         Swal.close();
         setTimeout(() => {
-            Swal.fire({
+            SwalApp.fire({
                 icon: 'error',
                 title: 'Erro',
                 text: message,
@@ -80,7 +88,7 @@ export class SwalUtils {
     static showInfoMessage(message: string): void {
         Swal.close();
         setTimeout(() => {
-            Swal.fire({
+            SwalApp.fire({
                 icon: 'info',
                 title: 'Informação',
                 text: message,
@@ -92,7 +100,7 @@ export class SwalUtils {
         if (show) {
             if (Swal.isVisible()) return;
 
-            Swal.fire({
+            SwalApp.fire({
                 title: 'Carregando, favor aguarde...',
                 allowOutsideClick: false,
                 didOpen: () => Swal.showLoading()
@@ -106,18 +114,18 @@ export class SwalUtils {
     static showSuccessMessage(message: string): void {
         Swal.close();
         setTimeout(() => {
-            Swal.fire({
+            SwalApp.fire({
                 icon: 'success',
                 title: 'Sucesso',
                 text: message,
             });
         });
     }
-    
+
     static showWarningMessage(message: string): void {
         Swal.close();
         setTimeout(() => {
-            Swal.fire({
+            SwalApp.fire({
                 icon: 'warning',
                 title: 'Atenção',
                 text: message,

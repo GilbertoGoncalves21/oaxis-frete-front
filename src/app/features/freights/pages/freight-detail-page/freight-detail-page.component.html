@@ -389,18 +389,31 @@
                             <div class="status-control-row">
                                 <dt>Alterar status</dt>
                                 <dd>
-                                    <select
-                                        class="status-select"
-                                        [value]="statusSelectValue(f.status)"
-                                        (change)="changeFreightStatus($event)"
-                                    >
-                                        <option value="" disabled>Selecionar</option>
-                                        @for (option of statusOptions; track option.value) {
-                                            <option [value]="option.value">
-                                                {{ option.label }}
-                                            </option>
-                                        }
-                                    </select>
+                                    @if (isDesktop()) {
+                                        <select
+                                            class="status-select"
+                                            [value]="statusSelectValue(f.status)"
+                                            (change)="changeFreightStatus($event)"
+                                        >
+                                            <option value="" disabled>Selecionar</option>
+                                            @for (option of statusOptions; track option.value) {
+                                                <option [value]="option.value">
+                                                    {{ option.label }}
+                                                </option>
+                                            }
+                                        </select>
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            class="status-trigger"
+                                            (click)="openStatusSheet()"
+                                        >
+                                            <span class="status-trigger-value">
+                                                {{ currentStatusLabel(f.status) }}
+                                            </span>
+                                            <mat-icon aria-hidden="true">unfold_more</mat-icon>
+                                        </button>
+                                    }
                                 </dd>
                             </div>
                         }

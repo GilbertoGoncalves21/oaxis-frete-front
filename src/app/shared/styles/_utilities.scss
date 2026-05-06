@@ -1,0 +1,137 @@
+@use './mixins' as *;
+
+// Classes utilitárias mobile-first reutilizáveis em qualquer template.
+
+// ─── Stack: spacing vertical entre filhos ──────────────────
+.stack-1 > * + * { margin-top: var(--space-1); }
+.stack-2 > * + * { margin-top: var(--space-2); }
+.stack-3 > * + * { margin-top: var(--space-3); }
+.stack-4 > * + * { margin-top: var(--space-4); }
+.stack-5 > * + * { margin-top: var(--space-5); }
+.stack-6 > * + * { margin-top: var(--space-6); }
+
+// ─── Cluster: elementos lado a lado com gap consistente ────
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+// ─── Tipografia ────────────────────────────────────────────
+.text-xs { font-size: var(--text-xs); }
+.text-sm { font-size: var(--text-sm); }
+.text-base { font-size: var(--text-base); }
+.text-lg { font-size: var(--text-lg); }
+.text-xl { font-size: var(--text-xl); }
+.text-2xl { font-size: var(--text-2xl); }
+
+.text-muted { color: var(--color-on-surface-muted); }
+.text-faint { color: var(--color-on-surface-faint); }
+.text-success { color: var(--color-success); }
+.text-warning { color: var(--color-warning); }
+.text-danger { color: var(--color-danger); }
+
+.text-truncate { @include truncate(1); }
+.text-clamp-2 { @include truncate(2); }
+.text-clamp-3 { @include truncate(3); }
+
+// ─── Acessibilidade ────────────────────────────────────────
+.sr-only { @include sr-only; }
+.touch-target { @include tap-target; }
+
+// ─── Layout helpers ────────────────────────────────────────
+.section-padding { @include section-padding; }
+.scroll-y { @include scroll-container; }
+
+// "Full bleed" no mobile (estoura padding do container) — útil
+// para listas que precisam ir até a borda em mobile mas centradas no desktop
+.full-bleed-mobile {
+    @include mobile-only {
+        margin-inline: calc(-1 * var(--space-4));
+        padding-inline: var(--space-4);
+    }
+}
+
+// Esconder por breakpoint
+.hide-mobile {
+    @include mobile-only {
+        display: none !important;
+    }
+}
+
+.hide-tablet {
+    @include tablet-only {
+        display: none !important;
+    }
+}
+
+.hide-desktop {
+    @include desktop {
+        display: none !important;
+    }
+}
+
+.show-mobile {
+    @include tablet {
+        display: none !important;
+    }
+}
+
+.show-desktop {
+    @include below-desktop {
+        display: none !important;
+    }
+}
+
+// ─── Botões / interatividade ───────────────────────────────
+.btn-reset {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+}
+
+.icon-btn {
+    @extend .btn-reset;
+    @include tap-target;
+    border-radius: var(--radius-pill);
+    color: var(--color-on-surface-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-surface-sunken);
+        color: var(--color-on-surface);
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+// ─── Cards ─────────────────────────────────────────────────
+.card {
+    @include card;
+    padding: var(--space-4);
+
+    @include tablet {
+        padding: var(--space-5);
+    }
+}
+
+// ─── Reduzir movimento ─────────────────────────────────────
+@include reduced-motion {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

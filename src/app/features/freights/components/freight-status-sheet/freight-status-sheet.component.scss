@@ -1,0 +1,123 @@
+@use '../../../../shared/styles/mixins' as *;
+
+:host {
+    display: block;
+}
+
+.sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-2);
+}
+
+.sheet-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-on-surface);
+}
+
+.close-btn {
+    @include tap-target;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius-pill);
+    color: var(--color-on-surface-muted);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-surface-sunken);
+        color: var(--color-on-surface);
+    }
+}
+
+.status-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--tap-lg);
+    padding: var(--space-3) var(--space-3);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font: inherit;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-primary);
+        outline: none;
+    }
+
+    &--selected {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+    }
+}
+
+.status-radio {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    .status-item--selected & {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: #fff;
+    }
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.status-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-on-surface);
+    }
+
+    small {
+        font-size: var(--text-sm);
+        color: var(--color-on-surface-muted);
+    }
+}
+
+.status-icon {
+    color: var(--color-on-surface-faint);
+    flex-shrink: 0;
+
+    .status-item--selected & {
+        color: var(--color-primary);
+    }
+}

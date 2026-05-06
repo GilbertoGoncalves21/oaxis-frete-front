@@ -1,101 +1,95 @@
-<section class="layout-wrapper">
-    <aside class="sidebar" (mouseleave)="closeGroupMenu()">
-        <header class="sidebar-brand">
-            <mat-icon class="brand-icon">local_shipping</mat-icon>
-        </header>
+<section class="layout" [class.layout--desktop]="isDesktop()">
+    @if (isDesktop()) {
+        <aside class="sidebar" aria-label="Menu principal">
+            <header class="sidebar-brand">
+                <mat-icon class="brand-icon" aria-hidden="true">local_shipping</mat-icon>
+                <span class="brand-name">Oaxis</span>
+            </header>
 
-        <nav class="sidebar-nav" aria-label="Menu principal">
-            @for (group of visibleGroups(); track group.label) {
-                <section
-                    class="nav-group"
-                    routerLinkActive="has-active"
-                    [class.open]="isGroupOpen(group.label)"
-                    (mouseenter)="openGroupMenu(group.label)"
-                    (focusin)="openGroupMenu(group.label)"
-                >
-                    @if (group.route && !group.children?.length) {
-                        <a
-                            [routerLink]="group.route"
-                            routerLinkActive="active"
-                            class="nav-icon-btn"
-                            [attr.aria-label]="group.label"
-                            [title]="group.label"
-                            (click)="closeGroupMenu()"
-                        >
-                            <mat-icon>{{ group.icon }}</mat-icon>
-                        </a>
-                    } @else {
-                        <button
-                            type="button"
-                            class="nav-icon-btn"
-                            [attr.aria-expanded]="isGroupOpen(group.label)"
-                            [attr.aria-label]="group.label"
-                            [title]="group.label"
-                            (click)="openGroupMenu(group.label)"
-                        >
-                            <mat-icon>{{ group.icon }}</mat-icon>
-                        </button>
-                    }
+            <nav class="sidebar-nav" aria-label="Navegação principal">
+                @for (item of visibleItems(); track item.route) {
+                    <a
+                        [routerLink]="item.route"
+                        routerLinkActive="active"
+                        [routerLinkActiveOptions]="{ exact: false }"
+                        class="sidebar-item"
+                    >
+                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                        <span class="label">{{ item.label }}</span>
+                    </a>
+                }
+            </nav>
 
-                    <aside class="flyout" [attr.aria-label]="group.label">
-                        <strong class="flyout-header">{{ group.label }}</strong>
-
-                        @if (group.children?.length) {
-                            @for (child of group.children; track child.label) {
-                                <a
-                                    [routerLink]="child.route"
-                                    [queryParams]="child.queryParams"
-                                    routerLinkActive="flyout-item-active"
-                                    class="flyout-item"
-                                    (click)="closeGroupMenu()"
-                                >
-                                    {{ child.label }}
-                                </a>
-                            }
-                        } @else if (group.route) {
-                            <a
-                                [routerLink]="group.route"
-                                routerLinkActive="flyout-item-active"
-                                class="flyout-item"
-                                (click)="closeGroupMenu()"
-                            >
-                                {{ group.label }}
-                            </a>
-                        }
-                    </aside>
-                </section>
-            }
-        </nav>
-    </aside>
-
-    <section class="main-wrapper">
-        <header class="topbar">
-            <span class="topbar-left"></span>
-
-            <span class="topbar-right">
+            <footer class="sidebar-footer">
                 @if (authService.currentUser(); as user) {
-                    <span class="user-chip">
-                        <span class="user-avatar">{{ getInitial(user.name) }}</span>
-                        <span class="user-info">
+                    <div class="user-card">
+                        <span class="user-avatar" aria-hidden="true">{{ getInitial(user.name) }}</span>
+                        <div class="user-info">
                             <span class="user-name">{{ user.name }}</span>
                             <span class="user-role">{{ getRoleLabel(user.role) }}</span>
-                        </span>
-                    </span>
+                        </div>
+                    </div>
                 }
                 <button
-                    class="topbar-logout-btn"
+                    class="logout-btn"
                     type="button"
                     (click)="logout()"
                     aria-label="Sair"
-                    title="Sair"
                 >
-                    <mat-icon>logout</mat-icon>
+                    <mat-icon aria-hidden="true">logout</mat-icon>
+                    <span>Sair</span>
                 </button>
-            </span>
+            </footer>
+        </aside>
+    }
+
+    <section class="main">
+        <header class="topbar" [class.topbar--mobile]="!isDesktop()">
+            <h1 class="page-title">{{ pageTitle() }}</h1>
+
+            @if (!isDesktop() && authService.currentUser(); as user) {
+                <button
+                    type="button"
+                    class="user-chip-btn"
+                    (click)="openMoreMenu()"
+                    aria-label="Abrir menu da conta"
+                >
+                    <span class="user-avatar">{{ getInitial(user.name) }}</span>
+                </button>
+            }
         </header>
 
-        <main class="content-area">
+        <main class="content" tabindex="-1">
             <router-outlet />
         </main>
+
+        @if (!isDesktop()) {
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                @for (item of bottomNavItems(); track item.route) {
+                    <a
+                        [routerLink]="item.route"
+                        routerLinkActive="active"
+                        [routerLinkActiveOptions]="{ exact: false }"
+                        class="bottom-item"
+                        [attr.aria-current]="isActive(item.route) ? 'page' : null"
+                    >
+                        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                        <span class="label">{{ item.label }}</span>
+                    </a>
+                }
+
+                @if (hasOverflow()) {
+                    <button
+                        type="button"
+                        class="bottom-item bottom-item--more"
+                        (click)="openMoreMenu()"
+                        aria-label="Mais opções"
+                    >
+                        <mat-icon aria-hidden="true">more_horiz</mat-icon>
+                        <span class="label">Mais</span>
+                    </button>
+                }
+            </nav>
+        }
     </section>
 </section>

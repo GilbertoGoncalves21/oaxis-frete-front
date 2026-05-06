@@ -20,6 +20,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { EMPTY, SwalUtils } from '../../../../shared/utils';
 import { ComplaintCardComponent } from '../../components/complaint-card/complaint-card.component';
 import { ComplaintFormDialogComponent } from '../../components/complaint-form-dialog/complaint-form-dialog.component';
+import { LoadingSkeletonComponent, PageHeaderComponent } from 'src/app/shared/components';
 import {
     COMPLAINT_CATEGORY_ICONS,
     COMPLAINT_CATEGORY_LABELS,
@@ -46,6 +47,8 @@ type CategoryFilter = ComplaintCategory | 'ALL';
         MatInputModule,
         MatPaginatorModule,
         MatSelectModule,
+        PageHeaderComponent,
+        LoadingSkeletonComponent,
     ],
     templateUrl: './complaints-page.component.html',
     styleUrl: './complaints-page.component.scss',

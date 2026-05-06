@@ -1,16 +1,20 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { DatePipe } from '@angular/common';
+import { map } from 'rxjs/operators';
 import { AdminService } from '../../services/admin.service';
 import { DriverResponse, DRIVER_STATUS_LABELS, DriverStatus } from '../../models/driver-admin.model';
 import { SwalUtils } from 'src/app/shared/utils';
+import { MobileListCardComponent } from 'src/app/shared/components';
 
 @Component({
   selector: 'app-admin-drivers-page',
-  imports: [MatCardModule, MatButtonModule, MatIconModule, MatPaginatorModule, DatePipe],
+  imports: [MatCardModule, MatButtonModule, MatIconModule, MatPaginatorModule, DatePipe, MobileListCardComponent],
   templateUrl: './admin-drivers-page.component.html',
   styleUrl: './admin-drivers-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +22,14 @@ import { SwalUtils } from 'src/app/shared/utils';
 export class AdminDriversPageComponent implements OnInit {
   private readonly adminService = inject(AdminService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  readonly isDesktop = toSignal(
+    this.breakpoints
+      .observe(['(min-width: 1024px)'])
+      .pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
 
   readonly drivers = signal<DriverResponse[]>([]);
   readonly totalElements = signal(0);

@@ -1,0 +1,72 @@
+@use '../../styles/mixins' as *;
+
+:host {
+    display: contents;
+}
+
+.fab {
+    position: fixed;
+    right: var(--space-4);
+    // Acima da bottom-nav em mobile (64 + 16 + safe-area)
+    bottom: calc(var(--bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
+    z-index: var(--z-fab);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+
+    height: 56px;
+    min-width: 56px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-primary-on);
+    box-shadow: var(--shadow-fab);
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+
+    mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .fab-label {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-semibold);
+        padding-right: var(--space-2);
+    }
+
+    &.fab--extended {
+        padding: 0 var(--space-4);
+    }
+
+    &:hover {
+        background: var(--color-primary-hover);
+    }
+
+    &:active {
+        transform: translateY(1px);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 3px;
+    }
+
+    @include desktop {
+        // Em desktop, vira botão inline (consumidor pode override via :host classes)
+        position: static;
+        bottom: auto;
+        right: auto;
+        height: var(--tap);
+        box-shadow: none;
+        border-radius: var(--radius-md);
+
+        &.fab--extended {
+            padding: 0 var(--space-5);
+        }
+    }
+}

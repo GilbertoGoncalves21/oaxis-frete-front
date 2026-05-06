@@ -1,0 +1,41 @@
+@use '../../styles/mixins' as *;
+
+:host {
+    display: block;
+}
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-7) var(--space-4);
+    gap: var(--space-3);
+}
+
+.empty-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    color: var(--color-on-surface-faint);
+}
+
+.empty-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-on-surface);
+    margin: 0;
+}
+
+.empty-desc {
+    font-size: var(--text-base);
+    color: var(--color-on-surface-muted);
+    line-height: var(--leading-snug);
+    max-width: 360px;
+    margin: 0;
+}
+
+.empty-action {
+    margin-top: var(--space-3);
+    min-width: 200px;
+}

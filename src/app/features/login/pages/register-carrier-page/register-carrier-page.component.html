@@ -7,7 +7,7 @@
   <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form" novalidate>
 
     <div class="form-row">
-      <mat-form-field appearance="outline" class="field-full">
+      <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>CNPJ</mat-label>
         <input matInput formControlName="cnpj" mask="00.000.000/0000-00" placeholder="00.000.000/0000-00">
         @if (form.controls.cnpj.touched && form.controls.cnpj.errors?.['required']) {
@@ -48,9 +48,9 @@
     </div>
 
     <div class="form-row">
-      <mat-form-field appearance="outline" class="field-full">
+      <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>WhatsApp</mat-label>
-        <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" placeholder="+55 (11) 99999-0000">
+        <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" placeholder="+55 (00) 00000-0000">
       </mat-form-field>
     </div>
 

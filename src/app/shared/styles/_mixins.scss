@@ -1,0 +1,148 @@
+@use './tokens' as *;
+
+// ─── Breakpoints (mobile-first) ────────────────────────────
+@mixin tablet {
+    @media (min-width: #{$bp-tablet}) {
+        @content;
+    }
+}
+
+@mixin desktop {
+    @media (min-width: #{$bp-desktop}) {
+        @content;
+    }
+}
+
+@mixin wide {
+    @media (min-width: #{$bp-wide}) {
+        @content;
+    }
+}
+
+// Inverso (apenas mobile)
+@mixin mobile-only {
+    @media (max-width: #{$bp-tablet - 1px}) {
+        @content;
+    }
+}
+
+@mixin tablet-only {
+    @media (min-width: #{$bp-tablet}) and (max-width: #{$bp-desktop - 1px}) {
+        @content;
+    }
+}
+
+@mixin below-desktop {
+    @media (max-width: #{$bp-desktop - 1px}) {
+        @content;
+    }
+}
+
+// ─── Componentes ───────────────────────────────────────────
+@mixin tap-target($size: var(--tap)) {
+    min-width: $size;
+    min-height: $size;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@mixin card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-1);
+}
+
+@mixin card-elevated {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-2);
+}
+
+@mixin section-padding {
+    padding: var(--space-4);
+
+    @include tablet {
+        padding: var(--space-5);
+    }
+
+    @include desktop {
+        padding: var(--space-6);
+    }
+}
+
+@mixin sticky-header($top: 0, $z: var(--z-sticky)) {
+    position: sticky;
+    top: $top;
+    z-index: $z;
+    background: var(--color-surface);
+}
+
+@mixin scroll-container {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+@mixin focus-ring {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+@mixin truncate($lines: 1) {
+    @if $lines == 1 {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    } @else {
+        display: -webkit-box;
+        -webkit-line-clamp: $lines;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}
+
+// Container responsivo com max-width centralizado
+@mixin content-container($max: var(--content-max-width)) {
+    width: 100%;
+    max-width: $max;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+
+    @include tablet {
+        padding-inline: var(--space-5);
+    }
+
+    @include desktop {
+        padding-inline: var(--space-6);
+    }
+}
+
+// Esconde visualmente mas mantém para leitores de tela
+@mixin sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// Safe area iOS (notch / home indicator)
+@mixin safe-area-bottom {
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+}
+
+@mixin safe-area-top {
+    padding-top: calc(var(--space-2) + env(safe-area-inset-top));
+}

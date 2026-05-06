@@ -1,113 +1,158 @@
-<div class="page-container">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Contatos</h1>
-      <p class="page-subtitle">Gerencie os contatos disponibilizados nos fretes.</p>
-    </div>
-    <button mat-flat-button (click)="openCreate()"><mat-icon>person_add</mat-icon> Novo Contato</button>
-  </div>
+<section class="page-container">
+    <app-page-header
+        title="Contatos"
+        subtitle="Gerencie os contatos disponibilizados nos fretes."
+    >
+        <button mat-flat-button color="primary" type="button" (click)="openCreate()">
+            <mat-icon aria-hidden="true">person_add</mat-icon>
+            <span class="action-label">Novo contato</span>
+        </button>
+    </app-page-header>
 
-  @if (showForm()) {
-    <mat-card class="form-card mat-elevation-z1">
-      <mat-card-header>
-        <mat-card-title>{{ editContact() ? 'Editar Contato' : 'Novo Contato' }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-          <div class="row g-3">
-            <div class="col-12 col-md-4">
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Nome *</mat-label>
-                <input matInput formControlName="name" />
-                @if (form.controls.name.hasError('required') && form.controls.name.touched) {
-                  <mat-error>Nome obrigatório</mat-error>
-                }
-              </mat-form-field>
-            </div>
-            <div class="col-12 col-md-3">
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>Cargo</mat-label>
-                <input matInput formControlName="jobTitle" />
-              </mat-form-field>
-            </div>
-            <div class="col-12 col-md-3">
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>WhatsApp *</mat-label>
-                <input matInput formControlName="whatsapp" mask="(00) 00000-0000" placeholder="(99) 99999-9999" />
-                @if (form.controls.whatsapp.hasError('required') && form.controls.whatsapp.touched) {
-                  <mat-error>WhatsApp obrigatório</mat-error>
-                }
-              </mat-form-field>
-            </div>
-            <div class="col-12 col-md-4">
-              <mat-form-field appearance="outline" class="w-100">
-                <mat-label>E-mail</mat-label>
-                <input matInput formControlName="email" type="email" />
-              </mat-form-field>
-            </div>
-            <div class="col-12">
-              <div class="form-actions">
-                <button mat-stroked-button type="button" (click)="closeForm()">Cancelar</button>
-                <button mat-flat-button type="submit" [disabled]="saving()">
-                  @if (saving()) { Salvando... } @else { Salvar }
+    @if (showForm()) {
+        <section class="form-card" aria-label="Formulário de contato">
+            <header class="form-card-head">
+                <h2>{{ editContact() ? 'Editar contato' : 'Novo contato' }}</h2>
+                <button
+                    mat-icon-button
+                    type="button"
+                    (click)="closeForm()"
+                    aria-label="Fechar formulário"
+                >
+                    <mat-icon>close</mat-icon>
                 </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      </mat-card-content>
-    </mat-card>
-  }
+            </header>
 
-  @if (loading()) {
-    <div class="loading-state"><mat-icon>hourglass_empty</mat-icon><p>Carregando...</p></div>
-  } @else if (!contacts().length) {
-    <div class="empty-state">
-      <mat-icon>contacts</mat-icon>
-      <p>Nenhum contato cadastrado.</p>
-    </div>
-  } @else {
-    <div class="contacts-grid">
-      @for (c of contacts(); track c.id) {
-        <mat-card class="contact-card mat-elevation-z1">
-          <mat-card-content>
-            <div class="contact-header">
-              <div class="contact-avatar">{{ c.name[0] | uppercase }}</div>
-              <div class="contact-info">
-                <div class="contact-name">
-                  {{ c.name }}
-                  @if (c.mainContact) { <span class="badge-main">Principal</span> }
+            <form [formGroup]="form" (ngSubmit)="save()" novalidate class="contact-form">
+                <div class="form-grid">
+                    <mat-form-field appearance="outline" class="field">
+                        <mat-label>Nome</mat-label>
+                        <input matInput formControlName="name" />
+                        @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+                            <mat-error>Nome obrigatório</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field">
+                        <mat-label>Cargo</mat-label>
+                        <input matInput formControlName="jobTitle" />
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" floatLabel="always" class="field">
+                        <mat-label>WhatsApp</mat-label>
+                        <input
+                            matInput
+                            formControlName="whatsapp"
+                            mask="(00) 00000-0000"
+                            placeholder="(00) 00000-0000"
+                            inputmode="tel"
+                        />
+                        @if (form.controls.whatsapp.hasError('required') && form.controls.whatsapp.touched) {
+                            <mat-error>WhatsApp obrigatório</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="field">
+                        <mat-label>E-mail</mat-label>
+                        <input matInput formControlName="email" type="email" inputmode="email" />
+                    </mat-form-field>
                 </div>
-                @if (c.jobTitle) { <div class="contact-job">{{ c.jobTitle }}</div> }
-              </div>
-            </div>
-            <div class="contact-details">
-              <div class="detail-item">
-                <mat-icon>chat</mat-icon>
-                <a [href]="whatsappLink(c.whatsapp)" target="_blank" rel="noopener noreferrer">
-                  {{ displayWhatsapp(c.whatsapp) }}
-                </a>
-              </div>
-              @if (c.email) {
-                <div class="detail-item"><mat-icon>email</mat-icon><span>{{ c.email }}</span></div>
-              }
-            </div>
-            <div class="contact-actions">
-              @if (!c.mainContact) {
-                <button mat-button (click)="setMain(c)" title="Definir como principal">
-                  <mat-icon>star_outline</mat-icon> Principal
-                </button>
-              }
-              <button mat-icon-button (click)="openEdit(c)" aria-label="Editar contato">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button color="warn" (click)="delete(c)" aria-label="Excluir contato">
-                <mat-icon>delete_outline</mat-icon>
-              </button>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      }
-    </div>
-  }
-</div>
+
+                <div class="form-actions">
+                    <button mat-stroked-button type="button" (click)="closeForm()">Cancelar</button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+                        {{ saving() ? 'Salvando...' : 'Salvar' }}
+                    </button>
+                </div>
+            </form>
+        </section>
+    }
+
+    @if (loading()) {
+        <div class="loading-state">
+            <app-loading-skeleton [rows]="5" />
+        </div>
+    } @else if (!contacts().length) {
+        <app-empty-state
+            icon="contacts"
+            title="Nenhum contato cadastrado"
+            description="Adicione contatos para disponibilizar nos fretes."
+            actionLabel="Novo contato"
+            (action)="openCreate()"
+        />
+    } @else {
+        <div class="contacts-grid">
+            @for (c of contacts(); track c.id) {
+                <article class="contact-card">
+                    <header class="contact-head">
+                        <div class="contact-avatar" aria-hidden="true">
+                            {{ c.name[0] | uppercase }}
+                        </div>
+                        <div class="contact-info">
+                            <div class="contact-name-row">
+                                <span class="contact-name">{{ c.name }}</span>
+                                @if (c.mainContact) {
+                                    <app-status-badge variant="info">Principal</app-status-badge>
+                                }
+                            </div>
+                            @if (c.jobTitle) {
+                                <span class="contact-job">{{ c.jobTitle }}</span>
+                            }
+                        </div>
+                    </header>
+
+                    <div class="contact-details">
+                        <a
+                            class="detail-link detail-link--whatsapp"
+                            [href]="whatsappLink(c.whatsapp)"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <mat-icon aria-hidden="true">chat</mat-icon>
+                            <span>{{ displayWhatsapp(c.whatsapp) }}</span>
+                        </a>
+                        @if (c.email) {
+                            <a class="detail-link" [href]="'mailto:' + c.email">
+                                <mat-icon aria-hidden="true">email</mat-icon>
+                                <span>{{ c.email }}</span>
+                            </a>
+                        }
+                    </div>
+
+                    <footer class="contact-actions">
+                        @if (!c.mainContact) {
+                            <button
+                                mat-stroked-button
+                                type="button"
+                                class="btn-main"
+                                (click)="setMain(c)"
+                            >
+                                <mat-icon aria-hidden="true">star_outline</mat-icon>
+                                Tornar principal
+                            </button>
+                        }
+                        <div class="action-icons">
+                            <button
+                                mat-icon-button
+                                type="button"
+                                (click)="openEdit(c)"
+                                aria-label="Editar contato"
+                            >
+                                <mat-icon>edit</mat-icon>
+                            </button>
+                            <button
+                                mat-icon-button
+                                color="warn"
+                                type="button"
+                                (click)="delete(c)"
+                                aria-label="Excluir contato"
+                            >
+                                <mat-icon>delete_outline</mat-icon>
+                            </button>
+                        </div>
+                    </footer>
+                </article>
+            }
+        </div>
+    }
+</section>

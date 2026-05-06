@@ -1,6 +1,7 @@
 export const environment = {
     production: false,
     apiUrl: 'http://localhost:8080',
+    // apiUrl: 'https://api-frete.oaxis.com.br',
     firebase: {
         apiKey: 'AIzaSyC-AhTCd066lf5wJpdOKnKiQx90D0pePX8',
         authDomain: 'oaxis-frete.firebaseapp.com',

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,9 +8,11 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule } from '@angular/forms';
+import { map } from 'rxjs/operators';
 import { AdminService } from '../../services/admin.service';
 import { CarrierResponse, CARRIER_STATUS_LABELS, CarrierStatus } from '../../models/carrier-admin.model';
 import { SwalUtils } from 'src/app/shared/utils';
+import { MobileListCardComponent } from 'src/app/shared/components';
 
 @Component({
   selector: 'app-admin-carriers-page',
@@ -20,6 +24,7 @@ import { SwalUtils } from 'src/app/shared/utils';
     MatPaginatorModule,
     MatSelectModule,
     MatFormFieldModule,
+    MobileListCardComponent,
   ],
   templateUrl: './admin-carriers-page.component.html',
   styleUrl: './admin-carriers-page.component.scss',
@@ -28,6 +33,7 @@ import { SwalUtils } from 'src/app/shared/utils';
 export class AdminCarriersPageComponent implements OnInit {
   private readonly adminService = inject(AdminService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly breakpoints = inject(BreakpointObserver);
 
   readonly carriers = signal<CarrierResponse[]>([]);
   readonly totalElements = signal(0);
@@ -37,6 +43,13 @@ export class AdminCarriersPageComponent implements OnInit {
 
   readonly statusLabels = CARRIER_STATUS_LABELS;
   readonly allStatuses = Object.keys(CARRIER_STATUS_LABELS) as CarrierStatus[];
+
+  readonly isDesktop = toSignal(
+    this.breakpoints
+      .observe(['(min-width: 1024px)'])
+      .pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
 
   ngOnInit(): void { this.load(); }
 

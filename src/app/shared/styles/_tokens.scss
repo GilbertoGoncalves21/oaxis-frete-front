@@ -1,0 +1,111 @@
+// Design tokens — Oaxis Frete (mobile-first)
+// Cores, espaçamentos, tipografia, alvos de toque, raios e sombras
+// centralizados para uso em todo o app. Consumir via var(--token).
+
+:root {
+    // ─── Cores semânticas ──────────────────────────────────
+    --color-primary: #1565c0;
+    --color-primary-hover: #0d4f9b;
+    --color-primary-soft: #e8f0fe;
+    --color-primary-on: #ffffff;
+
+    --color-accent: #42a5f5;
+    --color-accent-soft: rgba(66, 165, 245, 0.12);
+
+    --color-surface: #ffffff;
+    --color-surface-alt: #f5f6fa;
+    --color-surface-sunken: #eef1f6;
+
+    --color-on-surface: #1f2937;
+    --color-on-surface-muted: #5f6368;
+    --color-on-surface-faint: #8a8f98;
+
+    --color-border: #dfe4ec;
+    --color-border-strong: #c4cad3;
+
+    --color-success: #1b8e3e;
+    --color-success-soft: #e6f4ea;
+    --color-warning: #b06900;
+    --color-warning-soft: #fef7e0;
+    --color-danger: #c5221f;
+    --color-danger-soft: #fce8e6;
+    --color-info: #1a73e8;
+    --color-info-soft: #e8f0fe;
+
+    --color-sidebar-bg: #0d2137;
+    --color-sidebar-fg: rgba(255, 255, 255, 0.78);
+    --color-sidebar-fg-muted: rgba(255, 255, 255, 0.58);
+    --color-sidebar-active: var(--color-accent);
+
+    // ─── Espaçamentos (baseados em 4px) ────────────────────
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 48px;
+
+    // ─── Tipografia ────────────────────────────────────────
+    // 16px base mínimo para WCAG AA + caminhoneiro com luva/sol
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+    --text-2xl: 28px;
+    --text-3xl: 34px;
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.4;
+    --leading-relaxed: 1.6;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    // ─── Alvos de toque ────────────────────────────────────
+    // Material Design recomenda 48dp; WCAG AA mínimo 44px
+    --tap: 48px;
+    --tap-lg: 56px;
+
+    // ─── Raios ─────────────────────────────────────────────
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    // ─── Sombras ───────────────────────────────────────────
+    --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+    --shadow-2: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+    --shadow-3: 0 12px 28px rgba(15, 23, 42, 0.14), 0 6px 12px rgba(15, 23, 42, 0.08);
+    --shadow-fab: 0 6px 16px rgba(21, 101, 192, 0.32);
+
+    // ─── Z-index escalonados ───────────────────────────────
+    --z-base: 1;
+    --z-sticky: 50;
+    --z-topbar: 100;
+    --z-bottom-nav: 110;
+    --z-fab: 120;
+    --z-overlay: 200;
+    --z-modal: 300;
+    --z-toast: 400;
+
+    // ─── Layout ────────────────────────────────────────────
+    --topbar-height: 56px;
+    --topbar-height-desktop: 64px;
+    --bottom-nav-height: 64px;
+    --sidebar-width: 240px;
+    --content-max-width: 1200px;
+    --content-max-width-narrow: 720px;
+}
+
+// ─── Breakpoints (apenas para uso em mixins) ───────────────
+// <768  mobile
+// 768–1023 tablet
+// ≥1024 desktop
+$bp-tablet: 768px;
+$bp-desktop: 1024px;
+$bp-wide: 1440px;

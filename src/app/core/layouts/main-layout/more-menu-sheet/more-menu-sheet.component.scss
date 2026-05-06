@@ -1,0 +1,126 @@
+@use '../../../../shared/styles/mixins' as *;
+
+:host {
+    display: block;
+}
+
+.user-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-2);
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.user-name {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-on-surface);
+    @include truncate;
+}
+
+.user-role {
+    font-size: var(--text-xs);
+    color: var(--color-on-surface-muted);
+}
+
+.close-btn {
+    @include tap-target;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius-pill);
+    color: var(--color-on-surface-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-surface-sunken);
+        color: var(--color-on-surface);
+    }
+}
+
+.sheet-list {
+    display: flex;
+    flex-direction: column;
+
+    & + .sheet-list {
+        margin-top: var(--space-2);
+        padding-top: var(--space-2);
+        border-top: 1px solid var(--color-border);
+    }
+}
+
+.sheet-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--tap-lg);
+    padding: var(--space-3) var(--space-2);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-on-surface);
+    font-size: var(--text-base);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    & + .sheet-item {
+        margin-top: var(--space-1);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-surface-sunken);
+    }
+
+    .label {
+        flex: 1;
+        font-weight: var(--font-weight-medium);
+    }
+
+    .chevron {
+        color: var(--color-on-surface-faint);
+    }
+
+    mat-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+    }
+}
+
+.sheet-item--danger {
+    color: var(--color-danger);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--color-danger-soft);
+    }
+}

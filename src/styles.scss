@@ -1,55 +1,154 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Estilos globais — Oaxis Frete (mobile-first)
 @use '@angular/material' as mat;
+@use './app/shared/styles/tokens';
+@use './app/shared/styles/mixins' as *;
+@use './app/shared/styles/utilities';
 
 html {
-  height: 100%;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    )
-  );
+    height: 100%;
+
+    @include mat.theme(
+        (
+            color: (
+                primary: mat.$azure-palette,
+                tertiary: mat.$blue-palette,
+            ),
+            typography: Roboto,
+            density: 0,
+        )
+    );
+
+    // Mobile UX baselines
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
+    color-scheme: light;
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
+    background-color: var(--color-surface-alt);
+    color: var(--color-on-surface);
+    font-size: var(--text-base);
+    line-height: var(--leading-snug);
+    font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
+    margin: 0;
+    height: 100%;
+
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
 }
 
-// ─── Overrides globais ────────────────────────────────────────────
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
-// Garante que o app ocupe toda a altura
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+input,
+select,
+textarea,
+button {
+    font-size: var(--text-base);
+    font-family: inherit;
+}
+
 app-root {
-  display: block;
-  height: 100vh;
-  overflow: hidden;
+    display: block;
+    height: 100dvh;
+    min-height: 100vh;
+    overflow: hidden;
 }
 
-// Ajuste de z-index para Material Tooltip ficar acima do sidebar
+// ─── Overrides Material ────────────────────────────────────
 .mat-mdc-tooltip {
-  z-index: 9999 !important;
+    z-index: var(--z-toast) !important;
+}
+
+.mat-mdc-dialog-container {
+    --mdc-dialog-container-shape: var(--radius-md);
+}
+
+.cdk-overlay-pane.app-dialog {
+    max-width: 95vw !important;
+    width: 100%;
+
+    @include tablet {
+        max-width: 560px !important;
+    }
+}
+
+.mat-bottom-sheet-container {
+    border-top-left-radius: var(--radius-lg) !important;
+    border-top-right-radius: var(--radius-lg) !important;
+    padding: var(--space-4) !important;
+    max-height: 90vh !important;
+}
+
+.mat-mdc-form-field {
+    width: 100%;
+}
+
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-outlined-button,
+.mat-mdc-stroked-button,
+.mat-mdc-button {
+    min-height: var(--tap) !important;
+    --mdc-text-button-label-text-size: var(--text-base);
+    --mdc-filled-button-label-text-size: var(--text-base);
+    --mdc-outlined-button-label-text-size: var(--text-base);
+    --mdc-protected-button-label-text-size: var(--text-base);
+}
+
+.mat-mdc-icon-button {
+    --mdc-icon-button-state-layer-size: var(--tap);
+    width: var(--tap);
+    height: var(--tap);
+}
+
+// SweetAlert2 responsivo (aplicar via customClass: { popup: 'app-swal' })
+.swal2-popup.app-swal {
+    max-width: 92vw !important;
+    width: 100%;
+    border-radius: var(--radius-md) !important;
+    padding: var(--space-5) !important;
+
+    @include tablet {
+        max-width: 480px !important;
+    }
+
+    .swal2-title {
+        font-size: var(--text-xl) !important;
+        color: var(--color-on-surface) !important;
+    }
+
+    .swal2-html-container {
+        font-size: var(--text-base) !important;
+        color: var(--color-on-surface-muted) !important;
+    }
+
+    .swal2-confirm,
+    .swal2-cancel {
+        min-height: var(--tap) !important;
+        font-size: var(--text-base) !important;
+        border-radius: var(--radius-sm) !important;
+    }
+}
+
+// ─── Foco acessível ────────────────────────────────────────
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.mat-mdc-button:focus-visible,
+.mat-mdc-icon-button:focus-visible,
+.mat-mdc-form-field:focus-within,
+a.mat-mdc-button:focus-visible {
+    outline: none;
 }

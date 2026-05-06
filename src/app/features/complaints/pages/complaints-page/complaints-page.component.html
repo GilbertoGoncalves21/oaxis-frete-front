@@ -1,53 +1,53 @@
 <section class="page-container">
-    <header class="page-header">
-        <section class="page-header-text">
-            <h1 class="page-title">{{ pageTitle }}</h1>
-            <p class="page-subtitle">{{ pageSubtitle }}</p>
-        </section>
-
+    <app-page-header [title]="pageTitle" [subtitle]="pageSubtitle">
         @if (!isAdmin()) {
             <button mat-flat-button color="primary" type="button" (click)="openCreateDialog()">
-                <mat-icon>add_comment</mat-icon>
-                Nova solicitação
+                <mat-icon aria-hidden="true">add_comment</mat-icon>
+                <span class="action-label">Nova solicitação</span>
             </button>
         }
-    </header>
+    </app-page-header>
 
     <section class="kpi-row">
-        <section class="kpi-card kpi-card-open">
-            <mat-icon>fiber_manual_record</mat-icon>
-            <section class="kpi-text">
+        <article class="kpi-card kpi-card-open">
+            <mat-icon aria-hidden="true">fiber_manual_record</mat-icon>
+            <div class="kpi-text">
                 <strong>{{ openCount() }}</strong>
                 <span>Em aberto</span>
-            </section>
-        </section>
-        <section class="kpi-card kpi-card-answered">
-            <mat-icon>check_circle</mat-icon>
-            <section class="kpi-text">
+            </div>
+        </article>
+        <article class="kpi-card kpi-card-answered">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <div class="kpi-text">
                 <strong>{{ answeredCount() }}</strong>
                 <span>Respondidas</span>
-            </section>
-        </section>
+            </div>
+        </article>
     </section>
 
     <section class="content-card">
         <header class="content-card-header">
-            <section class="content-card-title">
-                <mat-icon>filter_list</mat-icon>
+            <div class="content-card-title">
+                <mat-icon aria-hidden="true">filter_list</mat-icon>
                 <h2>Solicitações</h2>
-            </section>
+            </div>
             @if (hasActiveFilters()) {
-                <button mat-stroked-button type="button" class="filter-clear" (click)="clearFilters()">
-                    <mat-icon>close</mat-icon>
-                    Limpar filtros
+                <button
+                    mat-stroked-button
+                    type="button"
+                    class="filter-clear"
+                    (click)="clearFilters()"
+                >
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                    Limpar
                 </button>
             }
         </header>
 
-        <section class="filters-bar">
+        <div class="filters-bar">
             <mat-form-field appearance="outline" class="filter-search">
-                <mat-icon matPrefix>search</mat-icon>
-                <mat-label>Buscar por assunto ou mensagem</mat-label>
+                <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+                <mat-label>Buscar</mat-label>
                 <input
                     matInput
                     type="search"
@@ -76,32 +76,33 @@
                     }
                 </mat-select>
             </mat-form-field>
-        </section>
+        </div>
 
-        <section class="content-card-body">
+        <div class="content-card-body">
             @if (loading) {
-                <section class="loading-state">
-                    <mat-icon>hourglass_empty</mat-icon>
-                    <p>Carregando solicitações...</p>
-                </section>
+                <div class="loading-state">
+                    <app-loading-skeleton [rows]="5" />
+                </div>
             } @else if (!filteredComplaints().length) {
-                <section class="empty-state">
-                    <mat-icon>support_agent</mat-icon>
+                <div class="empty-state">
+                    <mat-icon aria-hidden="true">support_agent</mat-icon>
                     @if (hasActiveFilters()) {
                         <p>Nenhuma solicitação encontrada com esses filtros.</p>
-                        <button mat-stroked-button type="button" (click)="clearFilters()">Limpar filtros</button>
+                        <button mat-stroked-button type="button" (click)="clearFilters()">
+                            Limpar filtros
+                        </button>
                     } @else if (isAdmin()) {
                         <p>Nenhuma solicitação enviada até o momento.</p>
                     } @else {
                         <p>Você ainda não enviou nenhuma solicitação.</p>
                         <button mat-flat-button color="primary" type="button" (click)="openCreateDialog()">
-                            <mat-icon>add_comment</mat-icon>
+                            <mat-icon aria-hidden="true">add_comment</mat-icon>
                             Abrir primeira solicitação
                         </button>
                     }
-                </section>
+                </div>
             } @else {
-                <section class="complaints-list">
+                <div class="complaints-list">
                     @for (complaint of filteredComplaints(); track complaint.id) {
                         <app-complaint-card
                             [complaint]="complaint"
@@ -110,7 +111,7 @@
                             (reply)="onReply($event)"
                         />
                     }
-                </section>
+                </div>
 
                 <mat-paginator
                     [length]="totalElements"
@@ -121,6 +122,6 @@
                     showFirstLastButtons
                 ></mat-paginator>
             }
-        </section>
+        </div>
     </section>
 </section>

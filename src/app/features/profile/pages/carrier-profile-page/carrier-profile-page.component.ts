@@ -1,32 +1,31 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatDividerModule } from '@angular/material/divider';
 import { UpperCasePipe } from '@angular/common';
-import { MatTabsModule } from '@angular/material/tabs';
 import { NgxMaskDirective } from 'ngx-mask';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileService, CarrierProfileResponse } from '../../services/profile.service';
 import { SwalUtils } from 'src/app/shared/utils';
 import { EMPTY } from 'src/app/shared/utils';
+import { LoadingSkeletonComponent, SegmentedControlComponent, SegmentOption } from 'src/app/shared/components';
+
+type ProfileTab = 'data' | 'password';
 
 @Component({
     selector: 'app-carrier-profile-page',
     imports: [
         ReactiveFormsModule,
-        MatCardModule,
         MatButtonModule,
         MatIconModule,
         MatFormFieldModule,
         MatInputModule,
-        MatDividerModule,
-        MatTabsModule,
         NgxMaskDirective,
         UpperCasePipe,
+        SegmentedControlComponent,
+        LoadingSkeletonComponent,
     ],
     templateUrl: './carrier-profile-page.component.html',
     styleUrl: './carrier-profile-page.component.scss',
@@ -45,6 +44,12 @@ export class CarrierProfilePageComponent implements OnInit {
     readonly showCurrentPwd = signal(false);
     readonly showNewPwd = signal(false);
     readonly showConfirmPwd = signal(false);
+    readonly activeTab = signal<ProfileTab>('data');
+
+    readonly tabOptions: SegmentOption<ProfileTab>[] = [
+        { value: 'data', label: 'Dados' },
+        { value: 'password', label: 'Senha' },
+    ];
 
     readonly profileForm = this.fb.nonNullable.group({
         tradeName: [EMPTY, Validators.required],

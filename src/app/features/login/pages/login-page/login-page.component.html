@@ -104,7 +104,7 @@
             } @else if (isDriverSelected) {
                 <form [formGroup]="driverForm" (ngSubmit)="loginDriver()" class="login-form" novalidate>
 
-                    <mat-form-field appearance="outline" class="field-full">
+                    <mat-form-field appearance="outline" floatLabel="always" class="field-full">
                         <mat-label>CPF</mat-label>
                         <mat-icon matPrefix>badge</mat-icon>
                         <input

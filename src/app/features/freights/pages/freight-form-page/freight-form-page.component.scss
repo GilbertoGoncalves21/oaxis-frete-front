@@ -1,124 +1,266 @@
-.form-container { width: 100%; }
+@use '../../../../shared/styles/mixins' as *;
+
+.form-container {
+    width: 100%;
+    max-width: var(--content-max-width-narrow);
+    margin: 0 auto;
+}
 
 .form-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
 }
 
-.form-title { font-size: 22px; font-weight: 700; color: #202124; margin: 0; }
-.form-subtitle { font-size: 14px; color: #5f6368; margin: 2px 0 0; }
-
-form { display: flex; flex-direction: column; gap: 16px; }
-
-mat-card {
-  border-radius: 12px;
-  border: 1px solid #e8eaed;
-  mat-card-content { padding: 16px !important; }
-  mat-card-header { padding: 16px 16px 0 !important; }
+.form-header-text {
+    min-width: 0;
+    flex: 1;
 }
 
-mat-card-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #202124;
-  mat-icon { font-size: 18px; width: 18px; height: 18px; color: #1565c0; }
+.form-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-on-surface);
+    margin: 0;
+    line-height: var(--leading-tight);
+    @include truncate;
+
+    @include desktop {
+        font-size: var(--text-2xl);
+    }
 }
 
-mat-card-content { padding-top: 12px !important; }
+.form-subtitle {
+    font-size: var(--text-sm);
+    color: var(--color-on-surface-muted);
+    margin: 0;
+    @include truncate;
+}
 
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-bottom: calc(var(--tap-lg) + var(--space-5));
+}
+
+// ─── Section card ──────────────────────────────────────────
+.form-section {
+    @include card;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    @include tablet {
+        padding: var(--space-5);
+    }
+}
+
+.form-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    mat-icon {
+        color: var(--color-primary);
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-on-surface);
+
+        @include tablet {
+            font-size: var(--text-lg);
+        }
+    }
+}
+
+// ─── Grid responsivo ───────────────────────────────────────
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+
+    @include tablet {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    @include desktop {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.field {
+    width: 100%;
+}
+
+// Campo "wide" ocupa todas as colunas em qualquer breakpoint
+.field-wide {
+    @include tablet {
+        grid-column: 1 / -1;
+    }
+
+    @include desktop {
+        grid-column: 1 / -1;
+    }
+}
+
+.checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: var(--tap);
+}
+
+// ─── Contatos ──────────────────────────────────────────────
+.contact-state {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-md);
+    color: var(--color-on-surface-muted);
+    font-size: var(--text-sm);
+
+    mat-icon {
+        color: var(--color-on-surface-faint);
+    }
+
+    a {
+        margin-left: auto;
+    }
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+
+    @include tablet {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    @include desktop {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
+.contact-pick {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+        'check name name'
+        'check role role'
+        'check phone phone';
+    column-gap: var(--space-3);
+    row-gap: 2px;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    min-height: var(--tap-lg);
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--color-primary);
+        outline: none;
+    }
+
+    &--selected {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+    }
+}
+
+.contact-pick-check {
+    grid-area: check;
+    align-self: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+
+    .contact-pick:not(.contact-pick--selected) & {
+        background: transparent;
+        border: 2px solid var(--color-border);
+    }
+}
+
+.contact-pick-name {
+    grid-area: name;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-on-surface);
+    @include truncate;
+}
+
+.contact-pick-role {
+    grid-area: role;
+    font-size: var(--text-xs);
+    color: var(--color-on-surface-muted);
+    @include truncate;
+}
+
+.contact-pick-phone {
+    grid-area: phone;
+    font-size: var(--text-sm);
+    color: var(--color-on-surface);
+    font-variant-numeric: tabular-nums;
+}
+
+// ─── Action bar ────────────────────────────────────────────
 .form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 8px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    @include tablet {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
 }
 
-mat-checkbox { font-size: 14px; }
+.btn-cancel {
+    min-height: var(--tap-lg);
+    width: 100%;
 
-.contact-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+    @include tablet {
+        width: auto;
+        min-width: 140px;
+    }
 }
 
-.contact-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 118px;
-  padding: 14px 16px;
-  border: 1px solid #d9e2ed;
-  border-radius: 8px;
-  background: #fff;
-  color: #172033;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
+.btn-save {
+    min-height: var(--tap-lg);
+    width: 100%;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
 
-.contact-card:hover {
-  border-color: #8fb6df;
-  background: #fbfdff;
-  box-shadow: 0 10px 24px rgba(21, 43, 72, 0.08);
-}
-
-.contact-card-selected {
-  border-color: #1769c2;
-  background: #f3f8ff;
-  box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.12);
-}
-
-.contact-card-check {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border: 1px solid #c8d3df;
-  border-radius: 50%;
-  color: #1769c2;
-}
-
-.contact-card-check mat-icon {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
-}
-
-.contact-card-name {
-  max-width: calc(100% - 32px);
-  font-size: 14px;
-  font-weight: 700;
-  color: #172033;
-}
-
-.contact-card-role {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #637187;
-}
-
-.contact-card-phone {
-  margin-top: auto;
-  padding-top: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1769c2;
-}
-
-.contact-empty,
-.contact-loading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 64px;
-  color: #637187;
+    @include tablet {
+        width: auto;
+        min-width: 200px;
+    }
 }

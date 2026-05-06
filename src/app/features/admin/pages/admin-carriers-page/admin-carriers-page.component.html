@@ -1,66 +1,125 @@
-<div class="page-container">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Transportadoras</h1>
-      <p class="page-subtitle">Gerencie todas as transportadoras cadastradas na plataforma.</p>
-    </div>
-  </div>
+<section class="page-container">
+    <header class="page-header">
+        <h1 class="page-title">Transportadoras</h1>
+        <p class="page-subtitle">Gerencie todas as transportadoras cadastradas na plataforma.</p>
+    </header>
 
-  @if (loading()) {
-    <div class="loading-state"><mat-icon>hourglass_empty</mat-icon><p>Carregando...</p></div>
-  } @else if (!carriers().length) {
-    <div class="empty-state"><mat-icon>business</mat-icon><p>Nenhuma transportadora encontrada.</p></div>
-  } @else {
-    <mat-card class="table-card mat-elevation-z1">
-      <mat-card-content>
-        <table class="data-table" role="table">
-          <thead>
-            <tr>
-              <th scope="col">Transportadora</th>
-              <th scope="col">CNPJ</th>
-              <th scope="col">E-mail</th>
-              <th scope="col">Plano</th>
-              <th scope="col">Status</th>
-              <th scope="col">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
+    @if (loading()) {
+        <div class="loading-state">
+            <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+            <p>Carregando...</p>
+        </div>
+    } @else if (!carriers().length) {
+        <div class="empty-state">
+            <mat-icon aria-hidden="true">business</mat-icon>
+            <p>Nenhuma transportadora encontrada.</p>
+        </div>
+    } @else if (isDesktop()) {
+        <!-- Desktop: tabela -->
+        <mat-card class="table-card mat-elevation-z1">
+            <mat-card-content>
+                <table class="data-table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Transportadora</th>
+                            <th scope="col">CNPJ</th>
+                            <th scope="col">E-mail</th>
+                            <th scope="col">Plano</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (c of carriers(); track c.id) {
+                            <tr>
+                                <td>
+                                    <div class="cell-name">{{ c.tradeName || c.legalName }}</div>
+                                    @if (c.tradeName) {
+                                        <div class="cell-sub">{{ c.legalName }}</div>
+                                    }
+                                </td>
+                                <td>{{ c.cnpj }}</td>
+                                <td>{{ c.email }}</td>
+                                <td>{{ c.planName ?? '—' }}</td>
+                                <td>
+                                    <span class="badge" [class]="statusClass(c.status)">
+                                        {{ statusLabels[c.status] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <mat-form-field appearance="outline" class="status-select">
+                                        <mat-label>Alterar</mat-label>
+                                        <mat-select
+                                            [value]="c.status"
+                                            (selectionChange)="changeStatus(c, $event.value)"
+                                        >
+                                            @for (s of allStatuses; track s) {
+                                                <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
+                                            }
+                                        </mat-select>
+                                    </mat-form-field>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </mat-card-content>
+        </mat-card>
+    } @else {
+        <!-- Mobile/tablet: cards expansíveis -->
+        <div class="mobile-card-list">
             @for (c of carriers(); track c.id) {
-              <tr>
-                <td>
-                  <div class="cell-name">{{ c.tradeName || c.legalName }}</div>
-                  @if (c.tradeName) { <div class="cell-sub">{{ c.legalName }}</div> }
-                </td>
-                <td>{{ c.cnpj }}</td>
-                <td>{{ c.email }}</td>
-                <td>{{ c.planName ?? '—' }}</td>
-                <td>
-                  <span class="badge" [class]="statusClass(c.status)">{{ statusLabels[c.status] }}</span>
-                </td>
-                <td>
-                  <mat-form-field appearance="outline" class="status-select">
-                    <mat-label>Alterar</mat-label>
-                    <mat-select [value]="c.status" (selectionChange)="changeStatus(c, $event.value)">
-                      @for (s of allStatuses; track s) {
-                        <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </mat-card-content>
-    </mat-card>
+                <app-mobile-list-card
+                    [title]="c.tradeName || c.legalName"
+                    [subtitle]="c.cnpj"
+                >
+                    <span slot="meta" class="badge" [class]="statusClass(c.status)">
+                        {{ statusLabels[c.status] }}
+                    </span>
 
-    <mat-paginator
-      [length]="totalElements()"
-      [pageSize]="pageSize()"
-      [pageIndex]="pageIndex()"
-      [pageSizeOptions]="[10, 20, 50]"
-      (page)="onPage($event)"
-      showFirstLastButtons
-    ></mat-paginator>
-  }
-</div>
+                    <dl class="info-list">
+                        @if (c.tradeName) {
+                            <div>
+                                <dt>Razão social</dt>
+                                <dd>{{ c.legalName }}</dd>
+                            </div>
+                        }
+                        <div>
+                            <dt>E-mail</dt>
+                            <dd>{{ c.email }}</dd>
+                        </div>
+                        <div>
+                            <dt>Plano</dt>
+                            <dd>{{ c.planName ?? '—' }}</dd>
+                        </div>
+                    </dl>
+
+                    <div slot="actions" class="card-status-action">
+                        <label class="status-field">
+                            <span>Alterar status</span>
+                            <select
+                                [value]="c.status"
+                                (change)="changeStatus(c, $any($event.target).value)"
+                            >
+                                @for (s of allStatuses; track s) {
+                                    <option [value]="s">{{ statusLabels[s] }}</option>
+                                }
+                            </select>
+                        </label>
+                    </div>
+                </app-mobile-list-card>
+            }
+        </div>
+    }
+
+    @if (!loading() && carriers().length) {
+        <mat-paginator
+            [length]="totalElements()"
+            [pageSize]="pageSize()"
+            [pageIndex]="pageIndex()"
+            [pageSizeOptions]="[10, 20, 50]"
+            (page)="onPage($event)"
+            showFirstLastButtons
+        />
+    }
+</section>

@@ -8,11 +8,14 @@ import {
     inject,
     signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
     catchError,
     debounceTime,
@@ -42,6 +45,12 @@ import {
 } from '../../models/freight.model';
 import { EMPTY, SwalUtils } from 'src/app/shared/utils';
 import { TimeAgoPipe } from 'src/app/shared/pipes';
+import { ActionFabComponent, SegmentedControlComponent, SegmentOption } from 'src/app/shared/components';
+import {
+    FreightStatusOption,
+    FreightStatusSheetComponent,
+    FreightStatusSheetData,
+} from '../../components/freight-status-sheet/freight-status-sheet.component';
 
 interface FreightFilterOption {
     label: string;
@@ -106,6 +115,8 @@ const FREIGHT_STATUS_OPTIONS: FreightFilterOption[] = [
         DecimalPipe,
         CurrencyPipe,
         TimeAgoPipe,
+        SegmentedControlComponent,
+        ActionFabComponent,
     ],
     templateUrl: './freight-list-page.component.html',
     styleUrl: './freight-list-page.component.scss',
@@ -118,9 +129,17 @@ export class FreightListPageComponent implements OnInit {
     private readonly destinationCitySearch = new Subject<string>();
     private readonly destroyRef = inject(DestroyRef);
     private readonly freightService = inject(FreightService);
+    private readonly router = inject(Router);
+    private readonly bottomSheet = inject(MatBottomSheet);
+    private readonly breakpoints = inject(BreakpointObserver);
     private hasRequestedUserLocation = false;
     private hasViewportInitialized = false;
     private readonly originCitySearch = new Subject<string>();
+
+    readonly isDesktop = toSignal(
+        this.breakpoints.observe(['(min-width: 1024px)']).pipe(map(s => s.matches)),
+        { initialValue: false }
+    );
 
     readonly authService = inject(AuthService);
     readonly destinationFilter = signal(EMPTY);
@@ -181,6 +200,33 @@ export class FreightListPageComponent implements OnInit {
 
     get canCreateFreight(): boolean {
         return this.role === 'CARRIER';
+    }
+
+    readonly scopeOptions = computed<SegmentOption<FreightListScope>[]>(() => {
+        const role = this.role;
+        const options: SegmentOption<FreightListScope>[] = [
+            { value: FREIGHT_LIST_SCOPE.ALL, label: 'Todos' },
+        ];
+        if (role === 'CARRIER') {
+            options.push({ value: FREIGHT_LIST_SCOPE.MINE, label: 'Meus' });
+        }
+        if (role === 'DRIVER') {
+            options.push({ value: FREIGHT_LIST_SCOPE.ASSIGNED, label: 'Atribuídos' });
+        }
+        return options;
+    });
+
+    setScope(value: FreightListScope): void {
+        if (value === this.scope()) return;
+        this.router.navigate([], {
+            relativeTo: this.activatedRoute,
+            queryParams: { scope: value },
+            queryParamsHandling: 'merge',
+        });
+    }
+
+    goToNewFreight(): void {
+        this.router.navigate(['/fretes/novo']);
     }
 
     get pageSubtitle(): string {
@@ -265,7 +311,31 @@ export class FreightListPageComponent implements OnInit {
     changeFreightStatus(freight: FreightSummaryResponse, event: Event): void {
         const status = this.getSelectedStatus(event);
         if (!status || status === freight.status) return;
+        this.applyStatusChange(freight, status);
+    }
 
+    openStatusSheet(freight: FreightSummaryResponse): void {
+        const options: FreightStatusOption[] = this.statusOptions.map((opt) => ({
+            value: opt.value,
+            label: opt.label,
+        }));
+
+        const data: FreightStatusSheetData = {
+            title: 'Alterar status',
+            currentValue: this.statusSelectValue(freight.status),
+            options,
+        };
+
+        this.bottomSheet
+            .open(FreightStatusSheetComponent, { data })
+            .afterDismissed()
+            .subscribe((selected) => {
+                if (!selected || selected === freight.status) return;
+                this.applyStatusChange(freight, selected as FreightStatus);
+            });
+    }
+
+    private applyStatusChange(freight: FreightSummaryResponse, status: FreightStatus): void {
         this.confirmStatusChange(status).then((driverCpf) => {
             if (driverCpf === false) {
                 this.cdr.markForCheck();
@@ -288,6 +358,11 @@ export class FreightListPageComponent implements OnInit {
                 },
             });
         });
+    }
+
+    currentStatusLabel(status: FreightStatus): string {
+        const opt = this.statusOptions.find((o) => o.value === status);
+        return opt?.label ?? this.statusLabels[status] ?? '—';
     }
 
     completeFreight(freight: FreightSummaryResponse): void {
@@ -715,7 +790,7 @@ export class FreightListPageComponent implements OnInit {
             return true;
         }
 
-        return window.innerWidth > COLLAPSIBLE_FILTER_BREAKPOINT;
+        return window.innerWidth >= COLLAPSIBLE_FILTER_BREAKPOINT;
     }
 
     private watchViewportForFilters(): void {
