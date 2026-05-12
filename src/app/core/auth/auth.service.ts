@@ -15,6 +15,7 @@ import {
   LoginResponse,
   ResetPasswordRequest,
   UserSession,
+  ValidateRecoveryCodeRequest,
   VerifyEmailRequest,
 } from './models/auth.model';
 
@@ -74,6 +75,12 @@ export class AuthService {
   forgotPassword(request: ForgotPasswordRequest): Observable<void> {
     return this.http
       .post(`${this.apiUrl}/forgot-password`, request)
+      .pipe(map(() => undefined as void));
+  }
+
+  validateRecoveryCode(request: ValidateRecoveryCodeRequest): Observable<void> {
+    return this.http
+      .post(`${this.apiUrl}/validate-recovery-code`, request)
       .pipe(map(() => undefined as void));
   }
 

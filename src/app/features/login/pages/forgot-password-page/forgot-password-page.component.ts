@@ -43,13 +43,15 @@ export class ForgotPasswordPageComponent {
         this.loading.set(true);
         this.cdr.markForCheck();
         SwalUtils.showLoading(true);
-        this.authService.forgotPassword(this.form.getRawValue()).subscribe({
+        const value = this.form.getRawValue();
+        this.authService.forgotPassword(value).subscribe({
             next: () => {
                 SwalUtils.showSuccessMessage(
                     'Se o cadastro existir, um código foi enviado ao seu e-mail.',
                 );
+                sessionStorage.setItem('oaxis.pwd-recovery-email', value.email);
                 this.cdr.markForCheck();
-                this.router.navigate(['/redefinir-senha']);
+                this.router.navigate(['/login/redefinir-senha']);
             },
             error: (err: HttpErrorResponse) => {
                 SwalUtils.showErrorMessage(this.getError(err));

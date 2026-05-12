@@ -9,7 +9,7 @@
     <div class="form-row">
       <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>CPF</mat-label>
-        <input matInput formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00">
+        <input matInput formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00" inputmode="numeric">
         @if (form.controls.cpf.touched && form.controls.cpf.errors?.['required']) {
           <mat-error>CPF obrigatório</mat-error>
         }
@@ -43,7 +43,7 @@
     <div class="form-row">
       <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>WhatsApp</mat-label>
-        <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" placeholder="+55 (00) 00000-0000">
+        <input matInput formControlName="whatsapp" mask="(00) 00000-0000" placeholder="(00) 00000-0000" inputmode="tel">
       </mat-form-field>
     </div>
 

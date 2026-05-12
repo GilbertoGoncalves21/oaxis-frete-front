@@ -112,6 +112,7 @@
                             formControlName="cpf"
                             mask="000.000.000-00"
                             placeholder="000.000.000-00"
+                            inputmode="numeric"
                         >
                         @if (driverForm.controls.cpf.touched && driverForm.controls.cpf.errors?.['required']) {
                             <mat-error>CPF obrigatório</mat-error>

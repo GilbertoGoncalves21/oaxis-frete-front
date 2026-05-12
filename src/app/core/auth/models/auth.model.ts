@@ -80,8 +80,13 @@ export interface VerifyEmailRequest {
     code: string;
 }
 
+export interface ValidateRecoveryCodeRequest {
+    email: string;
+    code: string;
+}
+
 export interface ResetPasswordRequest {
-    entityId: string;
+    email: string;
     code: string;
     newPassword: string;
     confirmPassword: string;

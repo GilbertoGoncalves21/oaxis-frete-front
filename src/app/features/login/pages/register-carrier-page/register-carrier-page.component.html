@@ -9,7 +9,7 @@
     <div class="form-row">
       <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>CNPJ</mat-label>
-        <input matInput formControlName="cnpj" mask="00.000.000/0000-00" placeholder="00.000.000/0000-00">
+        <input matInput formControlName="cnpj" mask="00.000.000/0000-00" placeholder="00.000.000/0000-00" inputmode="numeric">
         @if (form.controls.cnpj.touched && form.controls.cnpj.errors?.['required']) {
           <mat-error>CNPJ obrigatório</mat-error>
         }
@@ -50,7 +50,7 @@
     <div class="form-row">
       <mat-form-field appearance="outline" floatLabel="always" class="field-full">
         <mat-label>WhatsApp</mat-label>
-        <input matInput formControlName="whatsapp" mask="+00 (00) 00000-0000" placeholder="+55 (00) 00000-0000">
+        <input matInput formControlName="whatsapp" mask="(00) 00000-0000" placeholder="(00) 00000-0000" inputmode="tel">
       </mat-form-field>
     </div>
 
