@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -25,14 +25,24 @@ export class VerifyEmailPageComponent {
   private readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
 
   readonly loading = signal(false);
+  readonly hasEntityId = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     entityId: [EMPTY, [Validators.required]],
     code: [EMPTY, [Validators.required, Validators.minLength(6), Validators.maxLength(6)]],
   });
+
+  constructor() {
+    const entityId = this.route.snapshot.queryParamMap.get('entityId');
+    if (entityId) {
+      this.form.patchValue({ entityId });
+      this.hasEntityId.set(true);
+    }
+  }
 
   submit(): void {
     if (this.form.invalid) {

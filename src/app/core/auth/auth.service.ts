@@ -5,10 +5,12 @@ import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   CarrierRegisterRequest,
+  CarrierRegisterResponse,
   ChangePasswordRequest,
   CompanyLoginRequest,
   DriverLoginRequest,
   DriverRegisterRequest,
+  DriverRegisterResponse,
   ForgotPasswordRequest,
   LoginResponse,
   ResetPasswordRequest,
@@ -55,16 +57,12 @@ export class AuthService {
       );
   }
 
-  registerCarrier(request: CarrierRegisterRequest): Observable<void> {
-    return this.http
-      .post(`${this.apiUrl}/register/company`, request)
-      .pipe(map(() => undefined as void));
+  registerCarrier(request: CarrierRegisterRequest): Observable<CarrierRegisterResponse> {
+    return this.http.post<CarrierRegisterResponse>(`${this.apiUrl}/register/company`, request);
   }
 
-  registerDriver(request: DriverRegisterRequest): Observable<void> {
-    return this.http
-      .post(`${this.apiUrl}/register/driver`, request)
-      .pipe(map(() => undefined as void));
+  registerDriver(request: DriverRegisterRequest): Observable<DriverRegisterResponse> {
+    return this.http.post<DriverRegisterResponse>(`${this.apiUrl}/register/driver`, request);
   }
 
   verifyEmail(request: VerifyEmailRequest): Observable<void> {

@@ -61,12 +61,14 @@ export class RegisterCarrierPageComponent {
         this.cdr.markForCheck();
         SwalUtils.showLoading(true);
         this.authService.registerCarrier(value).subscribe({
-            next: () => {
+            next: (response) => {
                 SwalUtils.showSuccessMessage(
                     'Cadastro realizado! Verifique seu e-mail para ativar a conta.',
                 );
                 this.cdr.markForCheck();
-                this.router.navigate(['/verificar-email']);
+                this.router.navigate(['/login/verificar-email'], {
+                    queryParams: { entityId: response.id },
+                });
             },
             error: (err: HttpErrorResponse) => {
                 SwalUtils.showErrorMessage(this.getError(err));

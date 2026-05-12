@@ -37,6 +37,20 @@ export interface CarrierRegisterRequest {
     confirmPassword: string;
 }
 
+export interface CarrierRegisterResponse {
+    id: string;
+    cnpj: string;
+    legalName: string;
+    tradeName?: string;
+    email: string;
+    whatsapp?: string;
+    isAdmin: boolean;
+    status: string;
+    planId?: string | null;
+    planName?: string | null;
+    createdAt: string;
+}
+
 export interface DriverRegisterRequest {
     cpf: string;
     fullName: string;
@@ -44,6 +58,16 @@ export interface DriverRegisterRequest {
     whatsapp?: string;
     password: string;
     confirmPassword: string;
+}
+
+export interface DriverRegisterResponse {
+    id: string;
+    cpf: string;
+    fullName: string;
+    email: string;
+    whatsapp?: string;
+    status: string;
+    createdAt: string;
 }
 
 export interface ForgotPasswordRequest {

@@ -277,7 +277,7 @@
 
 // Reserva espaço pra bottom nav em mobile/tablet
 .layout:not(.layout--desktop) .content {
-    padding-bottom: calc(var(--bottom-nav-height) + var(--space-6) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom));
 }
 
 // ─── Bottom nav (mobile/tablet) ────────────────────────────

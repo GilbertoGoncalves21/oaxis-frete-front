@@ -60,10 +60,14 @@ export class RegisterDriverPageComponent {
     this.cdr.markForCheck();
     SwalUtils.showLoading(true);
     this.authService.registerDriver(value).subscribe({
-      next: () => {
-        SwalUtils.showSuccessMessage('Cadastro realizado! Aguarde a aprovação para acessar a plataforma.');
+      next: (response) => {
+        SwalUtils.showSuccessMessage(
+          'Cadastro realizado! Verifique seu e-mail para ativar a conta.',
+        );
         this.cdr.markForCheck();
-        this.router.navigate(['/login']);
+        this.router.navigate(['/login/verificar-email'], {
+          queryParams: { entityId: response.id },
+        });
       },
       error: (err: HttpErrorResponse) => {
         SwalUtils.showErrorMessage(this.getError(err));
