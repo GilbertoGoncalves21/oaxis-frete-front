@@ -69,7 +69,7 @@ describe('ForgotPasswordPageComponent', () => {
             document: '12345678000199',
         });
         expect(SwalUtils.showSuccessMessage).toHaveBeenCalled();
-        expect(navigate).toHaveBeenCalledWith(['/redefinir-senha']);
+        expect(navigate).toHaveBeenCalledWith(['/login/redefinir-senha']);
     });
 
     it('should show connection error when API is unreachable', async () => {

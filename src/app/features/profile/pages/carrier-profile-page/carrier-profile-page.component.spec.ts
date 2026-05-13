@@ -15,8 +15,8 @@ const CURRENT_PASSWORD = 'senha-atual';
 const NEW_PASSWORD = 'nova-senha';
 const ACCOUNT_TYPE = 'carrier';
 const UPDATED_TRADE_NAME = 'Oaxis Fretes';
-const UPDATED_WHATSAPP = '+55 (42) 99846-6575';
-const UPDATED_WHATSAPP_DIGITS = '5542998466575';
+const UPDATED_WHATSAPP = '(42) 99846-6575';
+const UPDATED_WHATSAPP_DIGITS = '42998466575';
 
 describe('CarrierProfilePageComponent', () => {
     let carrierProfile: CarrierProfileResponse;

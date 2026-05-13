@@ -4,9 +4,21 @@ import { Router } from '@angular/router';
 import { throwError, of } from 'rxjs';
 
 import { AuthService } from 'src/app/core/auth/auth.service';
-import { DriverRegisterRequest } from 'src/app/core/auth/models/auth.model';
+import {
+    DriverRegisterRequest,
+    DriverRegisterResponse,
+} from 'src/app/core/auth/models/auth.model';
 import { EMPTY, SwalUtils } from 'src/app/shared/utils';
 import { RegisterDriverPageComponent } from './register-driver-page.component';
+
+const REGISTER_RESPONSE: DriverRegisterResponse = {
+    id: 'driver-1',
+    cpf: '12345678909',
+    fullName: 'Motorista Oaxis',
+    email: 'driver@oaxis.com',
+    status: 'PENDING_EMAIL_CONFIRMATION',
+    createdAt: '2026-05-01T00:00:00Z',
+};
 
 describe('RegisterDriverPageComponent', () => {
     let registerPayload: DriverRegisterRequest | undefined;
@@ -19,7 +31,7 @@ describe('RegisterDriverPageComponent', () => {
         const authService = {
             registerDriver: (payload: DriverRegisterRequest) => {
                 registerPayload = payload;
-                return of(undefined);
+                return of(REGISTER_RESPONSE);
             },
         } satisfies Pick<AuthService, 'registerDriver'>;
 
@@ -63,7 +75,7 @@ describe('RegisterDriverPageComponent', () => {
         expect(SwalUtils.showErrorMessage).toHaveBeenCalledWith('As senhas não conferem.');
     });
 
-    it('should submit driver registration and navigate on success', () => {
+    it('should submit driver registration and navigate to verify-email on success', () => {
         const fixture = TestBed.createComponent(RegisterDriverPageComponent);
         const component = fixture.componentInstance;
 
@@ -79,7 +91,9 @@ describe('RegisterDriverPageComponent', () => {
         component.submit();
 
         expect(registerPayload?.cpf).toBe('12345678909');
-        expect(navigate).toHaveBeenCalledWith(['/login']);
+        expect(navigate).toHaveBeenCalledWith(['/login/verificar-email'], {
+            queryParams: { entityId: REGISTER_RESPONSE.id },
+        });
     });
 
     it('should show network message on status 0', async () => {

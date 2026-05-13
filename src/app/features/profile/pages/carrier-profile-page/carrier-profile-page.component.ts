@@ -8,7 +8,7 @@ import { UpperCasePipe } from '@angular/common';
 import { NgxMaskDirective } from 'ngx-mask';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileService, CarrierProfileResponse } from '../../services/profile.service';
-import { SwalUtils } from 'src/app/shared/utils';
+import { SwalUtils, PhoneUtils } from 'src/app/shared/utils';
 import { EMPTY } from 'src/app/shared/utils';
 import { LoadingSkeletonComponent, SegmentedControlComponent, SegmentOption } from 'src/app/shared/components';
 
@@ -69,7 +69,10 @@ export class CarrierProfilePageComponent implements OnInit {
         this.profileService.getCarrierProfile().subscribe({
             next: (p) => {
                 this.profile.set(p);
-                this.profileForm.patchValue({ tradeName: p.tradeName, whatsapp: p.whatsapp });
+                this.profileForm.patchValue({
+                    tradeName: p.tradeName,
+                    whatsapp: PhoneUtils.toNationalDigits(p.whatsapp),
+                });
                 this.loading.set(false);
                 this.cdr.markForCheck();
             },

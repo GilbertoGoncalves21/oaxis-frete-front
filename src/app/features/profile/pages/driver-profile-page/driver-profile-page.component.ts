@@ -8,7 +8,7 @@ import { UpperCasePipe } from '@angular/common';
 import { NgxMaskDirective } from 'ngx-mask';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ProfileService, DriverProfileResponse } from '../../services/profile.service';
-import { SwalUtils } from 'src/app/shared/utils';
+import { SwalUtils, PhoneUtils } from 'src/app/shared/utils';
 import { EMPTY } from 'src/app/shared/utils';
 import { LoadingSkeletonComponent, SegmentedControlComponent, SegmentOption } from 'src/app/shared/components';
 
@@ -69,7 +69,10 @@ export class DriverProfilePageComponent implements OnInit {
         this.profileService.getDriverProfile().subscribe({
             next: (p) => {
                 this.profile.set(p);
-                this.profileForm.patchValue({ fullName: p.fullName, whatsapp: p.whatsapp });
+                this.profileForm.patchValue({
+                    fullName: p.fullName,
+                    whatsapp: PhoneUtils.toNationalDigits(p.whatsapp),
+                });
                 this.loading.set(false);
                 this.cdr.markForCheck();
             },

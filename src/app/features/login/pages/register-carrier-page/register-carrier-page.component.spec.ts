@@ -4,9 +4,23 @@ import { Router } from '@angular/router';
 import { throwError, of } from 'rxjs';
 
 import { AuthService } from 'src/app/core/auth/auth.service';
-import { CarrierRegisterRequest } from 'src/app/core/auth/models/auth.model';
+import {
+    CarrierRegisterRequest,
+    CarrierRegisterResponse,
+} from 'src/app/core/auth/models/auth.model';
 import { EMPTY, SwalUtils } from 'src/app/shared/utils';
 import { RegisterCarrierPageComponent } from './register-carrier-page.component';
+
+const REGISTER_RESPONSE: CarrierRegisterResponse = {
+    id: 'carrier-1',
+    cnpj: '12345678000199',
+    legalName: 'Oaxis Transportes',
+    tradeName: 'Oaxis',
+    email: 'contato@oaxis.com',
+    isAdmin: false,
+    status: 'PENDING_EMAIL_CONFIRMATION',
+    createdAt: '2026-05-01T00:00:00Z',
+};
 
 describe('RegisterCarrierPageComponent', () => {
     let registerPayload: CarrierRegisterRequest | undefined;
@@ -19,7 +33,7 @@ describe('RegisterCarrierPageComponent', () => {
         const authService = {
             registerCarrier: (payload: CarrierRegisterRequest) => {
                 registerPayload = payload;
-                return of(undefined);
+                return of(REGISTER_RESPONSE);
             },
         } satisfies Pick<AuthService, 'registerCarrier'>;
 
@@ -64,7 +78,7 @@ describe('RegisterCarrierPageComponent', () => {
         expect(SwalUtils.showErrorMessage).toHaveBeenCalledWith('As senhas não conferem.');
     });
 
-    it('should submit carrier registration and navigate on success', () => {
+    it('should submit carrier registration and navigate to verify-email on success', () => {
         const fixture = TestBed.createComponent(RegisterCarrierPageComponent);
         const component = fixture.componentInstance;
 
@@ -81,7 +95,9 @@ describe('RegisterCarrierPageComponent', () => {
         component.submit();
 
         expect(registerPayload?.cnpj).toBe('12345678000199');
-        expect(navigate).toHaveBeenCalledWith(['/verificar-email']);
+        expect(navigate).toHaveBeenCalledWith(['/login/verificar-email'], {
+            queryParams: { entityId: REGISTER_RESPONSE.id },
+        });
     });
 
     it('should show backend conflict message on 409', async () => {
